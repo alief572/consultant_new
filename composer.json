@@ -11,7 +11,7 @@
     "source": "https://github.com/bcit-ci/CodeIgniter"
   },
   "require": {
-    "php": "^8.5",
+    "php": ">=8.5.12",
     "mpdf/mpdf": "^8.2",
     "phpoffice/phpspreadsheet": "^5.0",
     "spipu/html2pdf": "^5.3"
@@ -25,7 +25,7 @@
     },
     "discard-changes": true,
     "platform": {
-      "php": "8.5.0"
+      "php": "8.5.12"
     }
   },
   "autoload": {
