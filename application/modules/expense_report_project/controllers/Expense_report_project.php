@@ -3407,6 +3407,24 @@ class Expense_report_project extends Admin_Controller
         $ttlKasbon = 0;
         $ttlExpense = 0;
 
+        // Tolak file nota dengan tipe/ukuran salah sebelum ada data yang ditulis
+        foreach ($_FILES as $field => $upload) {
+            if (strpos($field, 'bukti_penggunaan_') !== 0 || !is_array($upload['name'])) {
+                continue;
+            }
+            foreach ($upload['name'] as $i => $name) {
+                if ($name === '') {
+                    continue;
+                }
+                if (!in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'pdf', 'xls', 'xlsx'], true)) {
+                    throw new RuntimeException('Format file ' . $name . ' tidak didukung. Gunakan JPG, PNG, PDF, atau Excel.');
+                }
+                if ((int) $upload['error'][$i] !== UPLOAD_ERR_OK || $upload['size'][$i] > 2048 * 1024) {
+                    throw new RuntimeException('File ' . $name . ' gagal diunggah atau melebihi 2MB.');
+                }
+            }
+        }
+
         foreach (($post['detail_subcont'] ?? []) as $no => $item) {
             $qtyKasbon = (float) str_replace(',', '', $item['qty_kasbon'] ?? 0);
             $nominalKasbon = (float) str_replace(',', '', $item['nominal_kasbon'] ?? 0);
@@ -3545,8 +3563,8 @@ class Expense_report_project extends Admin_Controller
         }
 
         $config3['upload_path'] = $upload_dir; //path folder
-        $config3['allowed_types'] = 'jpg|jpeg|png|pdf'; //type yang dapat diakses bisa anda sesuaikan
-        $config3['max_size'] = 100000000; // Maximum file size in kilobytes (2MB).
+        $config3['allowed_types'] = 'jpg|jpeg|png|pdf|xls|xlsx'; //type yang dapat diakses bisa anda sesuaikan
+        $config3['max_size'] = 2048; // KB (2MB)
         $config3['encrypt_name'] = TRUE; // Encrypt the uploaded file's name.
         $config3['remove_spaces'] = TRUE; // Remove spaces from the file name.
 
@@ -3577,6 +3595,10 @@ class Expense_report_project extends Admin_Controller
                                     'created_by' => $this->auth->user_id(),
                                     'created_date' => date('Y-m-d H:i:s')
                                 ];
+                            } else {
+                                $this->db->trans_rollback();
+                                echo json_encode(['status' => 0, 'pesan' => 'Upload nota ' . $files3['name'][$i] . ' gagal: ' . strip_tags($this->upload->display_errors())]);
+                                return;
                             }
                         }
                     }
@@ -3804,8 +3826,8 @@ class Expense_report_project extends Admin_Controller
         }
 
         $confi3['upload_path'] = $upload_dir; //path folder
-        $confi3['allowed_types'] = 'jpg|jpeg|png|pdf'; //type yang dapat diakses bisa anda sesuaikan
-        $confi3['max_size'] = 100000000; // Maximum file size in kilobytes (2MB).
+        $confi3['allowed_types'] = 'jpg|jpeg|png|pdf|xls|xlsx'; //type yang dapat diakses bisa anda sesuaikan
+        $confi3['max_size'] = 2048; // KB (2MB)
         $confi3['encrypt_name'] = TRUE; // Encrypt the uploaded file's name.
         $confi3['remove_spaces'] = TRUE; // Remove spaces from the file name.
 
@@ -3837,6 +3859,10 @@ class Expense_report_project extends Admin_Controller
                                     'created_by' => $this->auth->user_id(),
                                     'created_date' => date('Y-m-d H:i:s')
                                 ];
+                            } else {
+                                $this->db->trans_rollback();
+                                echo json_encode(['status' => 0, 'pesan' => 'Upload nota ' . $files3['name'][$i] . ' gagal: ' . strip_tags($this->upload->display_errors())]);
+                                return;
                             }
                         }
                     }

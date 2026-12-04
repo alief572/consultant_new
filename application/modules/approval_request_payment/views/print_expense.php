@@ -342,7 +342,11 @@ if(empty($tgl_approve_direktur)) {
             <div style="width: 50% !important;">
                 <?php 
                     foreach($list_bukti_penggunaan as $item) :
-                        echo '<img src="'.base_url($item->upload_file).'" img="500">';
+                        if (preg_match('/\.(xlsx?|pdf)$/i', $item->upload_file)) {
+                            echo '<p><a href="'.base_url($item->upload_file).'">'.basename($item->upload_file).'</a></p>';
+                        } else {
+                            echo '<img src="'.base_url($item->upload_file).'" img="500">';
+                        }
                     endforeach;
                 ?>
             </div>

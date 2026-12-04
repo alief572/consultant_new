@@ -225,11 +225,11 @@ if (!empty($list_jurnal_pph21) && $list_jurnal_pph21['nominal_pph'] > 0) {
                             // Bukti Penggunaan (Modern Dropzone)
                             echo '<td width="220" style="vertical-align: top;">';
                             if ($item['qty_kasbon'] > 0 && $item['nominal_kasbon'] > 0) {
-                                echo '<input type="file" id="input-bukti-file-' . $item['no'] . '" class="input-bukti-file" data-no="' . $item['no'] . '" multiple style="display: none;">';
+                                echo '<input type="file" id="input-bukti-file-' . $item['no'] . '" class="input-bukti-file" data-no="' . $item['no'] . '" accept=".jpg,.jpeg,.png,.pdf,.xls,.xlsx" multiple style="display: none;">';
                                 echo '<button type="button" class="erp-dropzone-box dropzone-item" id="dropzone-bukti-' . $item['no'] . '" data-no="' . $item['no'] . '" aria-label="Unggah nota item ' . $item['no'] . '">';
                                 echo '<i class="fa fa-cloud-upload"></i>';
                                 echo '<span class="erp-dropzone-text">Unggah Nota</span>';
-                                echo '<span class="erp-dropzone-subtext">JPG, PNG, PDF (Max 2MB)</span>';
+                                echo '<span class="erp-dropzone-subtext">JPG, PNG, PDF, Excel (Max 2MB)</span>';
                                 echo '</button>';
                                 echo '<div id="container-bukti-list-' . $item['no'] . '" class="erp-file-chips"></div>';
                                 echo '<span class="nobon" id="nobon-' . $item['no'] . '" style="display: none;">Bukti nota wajib diisi</span>';
@@ -431,6 +431,16 @@ if (!empty($list_jurnal_pph21) && $list_jurnal_pph21['nominal_pph'] > 0) {
 
     var selectedBuktiFilesPerItem = {};
 
+    function isValidBukti(file) {
+        if (/[.](jpe?g|png|pdf|xlsx?)$/i.test(file.name) && file.size <= 2048 * 1024) return true;
+        Swal.fire({
+            icon: 'warning',
+            title: 'File ditolak',
+            text: file.name + ': hanya JPG, PNG, PDF, atau Excel, maksimal 2MB.'
+        });
+        return false;
+    }
+
     $(document).on('click', '.dropzone-item', function(e) {
         if ($(e.target).closest('.btn-remove-selected-bukti-item').length === 0) {
             var no = $(this).data('no');
@@ -445,7 +455,7 @@ if (!empty($list_jurnal_pph21) && $list_jurnal_pph21['nominal_pph'] > 0) {
         }
         var files = this.files;
         for (var i = 0; i < files.length; i++) {
-            selectedBuktiFilesPerItem[no].push(files[i]);
+            if (isValidBukti(files[i])) selectedBuktiFilesPerItem[no].push(files[i]);
         }
         this.value = '';
         renderSelectedBuktiItem(no);
@@ -471,7 +481,7 @@ if (!empty($list_jurnal_pph21) && $list_jurnal_pph21['nominal_pph'] > 0) {
                 selectedBuktiFilesPerItem[no] = [];
             }
             for (var i = 0; i < files.length; i++) {
-                selectedBuktiFilesPerItem[no].push(files[i]);
+                if (isValidBukti(files[i])) selectedBuktiFilesPerItem[no].push(files[i]);
             }
             renderSelectedBuktiItem(no);
         }
@@ -495,7 +505,7 @@ if (!empty($list_jurnal_pph21) && $list_jurnal_pph21['nominal_pph'] > 0) {
                 var isImage = file.type.match('image.*');
                 html += '<div class="erp-file-chip">' +
                     '<div class="erp-file-chip-info" title="' + file.name + ' (' + formatBytes(file.size) + ')">' +
-                    '<i class="fa ' + (isImage ? 'fa-file-image-o' : 'fa-file-pdf-o') + '"></i> ' +
+                    '<i class="fa ' + (isImage ? 'fa-file-image-o' : /[.]xlsx?$/i.test(file.name) ? 'fa-file-excel-o' : 'fa-file-pdf-o') + '"></i> ' +
                     '<span class="erp-file-chip-name">' + file.name + '</span>' +
                     '</div>' +
                     '<div class="erp-file-chip-actions">' +
