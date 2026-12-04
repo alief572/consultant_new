@@ -4518,6 +4518,33 @@ class Kasbon_project extends Admin_Controller
         $this->template->render('add_kasbon_subcont_perusahaan');
     }
 
+    /**
+     * Pemakaian budget per item dari kasbon lain pada SPK budgeting yang sama.
+     * $before_only = true  : hanya kasbon yang dibuat sebelum kasbon ini (halaman view)
+     * $before_only = false : semua kasbon lain (halaman edit)
+     */
+    private function _get_item_usage($table, $key, $header, $before_only)
+    {
+        $this->db->select('a.' . $key . ' as item_key, SUM(a.qty_pengajuan) as ttl_qty, SUM(a.total_pengajuan) as ttl_total');
+        $this->db->from($table . ' a');
+        $this->db->where('a.id_spk_budgeting', $header->id_spk_budgeting);
+        $this->db->where('a.id_header !=', $header->id);
+        $this->db->where('a.deleted_at IS NULL');
+        if ($before_only) {
+            $this->db->join('kons_tr_kasbon_project_header h', 'h.id = a.id_header');
+            $this->db->where('h.deleted_at IS NULL');
+            $this->db->where('h.created_date <', $header->created_date);
+        }
+        $this->db->group_by('a.' . $key);
+
+        $usage = [];
+        foreach ($this->db->get()->result() as $row) {
+            $usage[$row->item_key] = ['qty' => $row->ttl_qty, 'total' => $row->ttl_total];
+        }
+
+        return $usage;
+    }
+
     public function view_kasbon_others($id_header)
     {
         $id_header = urldecode($id_header);
@@ -4555,7 +4582,6 @@ class Kasbon_project extends Admin_Controller
         $this->db->from('kons_tr_kasbon_project_others a');
         $this->db->join('kons_master_biaya b', 'b.id = a.id_item', 'left');
         $this->db->where('a.id_header', $id_header);
-        $this->db->group_by('a.id_item');
         $get_data_kasbon = $this->db->get()->result();
 
         $list_arr_kasbon = [];
@@ -4587,6 +4613,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_others' => $get_data_others,
             'list_data_others_custom' => $get_data_others_custom,
             'list_arr_kasbon' => $list_arr_kasbon,
+            'data_terpakai' => $this->_get_item_usage('kons_tr_kasbon_project_others', 'id_others', $get_header, true),
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,
             'spk_team_info' => $spk_team_info
@@ -4634,7 +4661,6 @@ class Kasbon_project extends Admin_Controller
         $this->db->from('kons_tr_kasbon_project_lab a');
         $this->db->join('kons_master_biaya b', 'b.id = a.id_item', 'left');
         $this->db->where('a.id_header', $id_header);
-        $this->db->group_by('a.id_item');
         $get_data_kasbon = $this->db->get()->result();
 
         $list_arr_kasbon = [];
@@ -4666,6 +4692,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_lab' => $get_data_lab,
             'list_data_lab_custom' => $get_data_lab_custom,
             'list_arr_kasbon' => $list_arr_kasbon,
+            'data_terpakai' => $this->_get_item_usage('kons_tr_kasbon_project_lab', 'id_lab', $get_header, true),
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,
             'spk_team_info' => $spk_team_info
@@ -4713,7 +4740,6 @@ class Kasbon_project extends Admin_Controller
         $this->db->from('kons_tr_kasbon_project_subcont_tenaga_ahli a');
         $this->db->join('kons_master_tenaga_ahli b', 'b.id = a.id_item', 'left');
         $this->db->where('a.id_header', $id_header);
-        $this->db->group_by('a.id_item');
         $get_data_kasbon = $this->db->get()->result();
 
         $list_arr_kasbon = [];
@@ -4745,6 +4771,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_subcont_tenaga_ahli' => $get_data_subcont_tenaga_ahli,
             'list_data_subcont_tenaga_ahli_custom' => $get_data_subcont_tenaga_ahli_custom,
             'list_arr_kasbon' => $list_arr_kasbon,
+            'data_terpakai' => $this->_get_item_usage('kons_tr_kasbon_project_subcont_tenaga_ahli', 'id_subcont', $get_header, true),
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,
             'spk_team_info' => $spk_team_info
@@ -4792,7 +4819,6 @@ class Kasbon_project extends Admin_Controller
         $this->db->from('kons_tr_kasbon_project_subcont_perusahaan a');
         $this->db->join('kons_master_subcont_perusahaan b', 'b.id = a.id_item', 'left');
         $this->db->where('a.id_header', $id_header);
-        $this->db->group_by('a.id_item');
         $get_data_kasbon = $this->db->get()->result();
 
         $list_arr_kasbon = [];
@@ -4824,6 +4850,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_subcont_perusahaan' => $get_data_subcont_perusahaan,
             'list_data_subcont_perusahaan_custom' => $get_data_subcont_perusahaan_custom,
             'list_arr_kasbon' => $list_arr_kasbon,
+            'data_terpakai' => $this->_get_item_usage('kons_tr_kasbon_project_subcont_perusahaan', 'id_subcont', $get_header, true),
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,
             'spk_team_info' => $spk_team_info
@@ -4912,6 +4939,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_others' => $get_data_others,
             'list_data_others_custom' => $get_data_others_custom,
             'list_arr_kasbon' => $list_arr_kasbon,
+            'data_terpakai' => $this->_get_item_usage('kons_tr_kasbon_project_others', 'id_others', $get_header, false),
             'list_users' => $list_users,
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,
@@ -5001,6 +5029,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_lab' => $get_data_lab,
             'list_data_lab_custom' => $get_data_lab_custom,
             'list_arr_kasbon' => $list_arr_kasbon,
+            'data_terpakai' => $this->_get_item_usage('kons_tr_kasbon_project_lab', 'id_lab', $get_header, false),
             'list_users' => $list_users,
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,
@@ -5090,6 +5119,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_subcont_tenaga_ahli' => $get_data_subcont_tenaga_ahli,
             'list_data_subcont_tenaga_ahli_custom' => $get_data_subcont_tenaga_ahli_custom,
             'list_arr_kasbon' => $list_arr_kasbon,
+            'data_terpakai' => $this->_get_item_usage('kons_tr_kasbon_project_subcont_tenaga_ahli', 'id_subcont', $get_header, false),
             'list_users' => $list_users,
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,
@@ -5179,6 +5209,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_subcont_perusahaan' => $get_data_subcont_perusahaan,
             'list_data_subcont_perusahaan_custom' => $get_data_subcont_perusahaan_custom,
             'list_arr_kasbon' => $list_arr_kasbon,
+            'data_terpakai' => $this->_get_item_usage('kons_tr_kasbon_project_subcont_perusahaan', 'id_subcont', $get_header, false),
             'list_users' => $list_users,
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,

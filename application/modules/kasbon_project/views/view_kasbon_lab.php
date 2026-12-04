@@ -249,9 +249,9 @@ if (!$is_in_team) {
                     foreach ($list_data_lab as $item) {
                         $no++;
 
-                        $qty_terpakai = (isset($list_arr_kasbon[$item->id_lab]['qty_terpakai'])) ? $list_arr_kasbon[$item->id_lab]['qty_terpakai'] : 0;
-                        $nominal_terpakai = (isset($list_arr_kasbon[$item->id_lab]['nominal_terpakai'])) ? $list_arr_kasbon[$item->id_lab]['nominal_terpakai'] : 0;
-                        $total_terpakai = (isset($list_arr_kasbon[$item->id_lab]['total_terpakai'])) ? $list_arr_kasbon[$item->id_lab]['total_terpakai'] : 0;
+                        $qty_terpakai = (isset($data_terpakai[$item->id_lab])) ? $data_terpakai[$item->id_lab]['qty'] : 0;
+                        $nominal_terpakai = $item->price_unit_final;
+                        $total_terpakai = (isset($data_terpakai[$item->id_lab])) ? $data_terpakai[$item->id_lab]['total'] : 0;
 
                         $qty_overbudget = (isset($list_arr_kasbon[$item->id_lab]['qty_overbudget'])) ? $list_arr_kasbon[$item->id_lab]['qty_overbudget'] : 0;
                         $nominal_overbudget = (isset($list_arr_kasbon[$item->id_lab]['nominal_overbudget'])) ? $list_arr_kasbon[$item->id_lab]['nominal_overbudget'] : 0;
@@ -292,9 +292,9 @@ if (!$is_in_team) {
                     foreach ($list_data_lab_custom as $item) {
                         $no++;
 
-                        $qty_terpakai = (isset($list_arr_kasbon[$item->id]['qty_terpakai'])) ? $list_arr_kasbon[$item->id]['qty_terpakai'] : 0;
-                        $nominal_terpakai = (isset($list_arr_kasbon[$item->id]['nominal_terpakai'])) ? $list_arr_kasbon[$item->id]['nominal_terpakai'] : 0;
-                        $total_terpakai = (isset($list_arr_kasbon[$item->id]['total_terpakai'])) ? $list_arr_kasbon[$item->id]['total_terpakai'] : 0;
+                        $qty_terpakai = (isset($data_terpakai[$item->id])) ? $data_terpakai[$item->id]['qty'] : 0;
+                        $nominal_terpakai = $item->estimasi_harga;
+                        $total_terpakai = (isset($data_terpakai[$item->id])) ? $data_terpakai[$item->id]['total'] : 0;
 
                         $qty_overbudget = (isset($list_arr_kasbon[$item->id]['qty_overbudget'])) ? $list_arr_kasbon[$item->id]['qty_overbudget'] : 0;
                         $nominal_overbudget = (isset($list_arr_kasbon[$item->id]['nominal_overbudget'])) ? $list_arr_kasbon[$item->id]['nominal_overbudget'] : 0;
