@@ -3940,16 +3940,17 @@ class Kasbon_project extends Admin_Controller
 
         $data_budget_tambahan = [];
 
-        $this->db->select('a.id, a.id_item, SUM(a.budget_tambahan) as ttl_budget_tambahan, SUM(a.qty_budget_tambahan) as ttl_qty_budget_tambahan');
+        $this->db->select('a.id_detail, SUM(a.budget_tambahan) as ttl_budget_tambahan, SUM(a.qty_budget_tambahan) as ttl_qty_budget_tambahan');
         $this->db->from('kons_tr_kasbon_req_ovb_akomodasi_detail a');
         $this->db->join('kons_tr_kasbon_req_ovb_akomodasi_header b', 'b.id_request_ovb = a.id_request_ovb');
         $this->db->where('b.id_spk_budgeting', $get_header->id_spk_budgeting);
         $this->db->where('b.sts', '1');
-        $this->db->group_by('a.id');
+        $this->db->group_by('a.id_detail');
         $get_data_ovb = $this->db->get()->result();
 
+        // Key = id baris budgeting akomodasi (sama dengan halaman add)
         foreach ($get_data_ovb as $item) {
-            $data_budget_tambahan[$item->id] = [
+            $data_budget_tambahan[$item->id_detail] = [
                 'budget_tambahan' => $item->ttl_budget_tambahan,
                 'qty_budget_tambahan' => $item->ttl_qty_budget_tambahan
             ];
@@ -4008,6 +4009,26 @@ class Kasbon_project extends Admin_Controller
             ];
         }
 
+        // Terpakai = pemakaian kasbon yang dibuat SEBELUM kasbon ini (sama dengan halaman approval)
+        $this->db->select('a.id_akomodasi, SUM(a.qty_pengajuan) as ttl_qty_pengajuan, SUM(a.total_pengajuan) as ttl_total_pengajuan');
+        $this->db->from('kons_tr_kasbon_project_akomodasi a');
+        $this->db->join('kons_tr_kasbon_project_header h', 'h.id = a.id_header');
+        $this->db->where('a.id_spk_budgeting', $get_header->id_spk_budgeting);
+        $this->db->where('a.id_header !=', $get_header->id);
+        $this->db->where('a.deleted_at IS NULL');
+        $this->db->where('h.deleted_at IS NULL');
+        $this->db->where('h.created_date <', $get_header->created_date);
+        $this->db->group_by('a.id_akomodasi');
+        $get_terpakai = $this->db->get()->result();
+
+        $data_terpakai_akomodasi = [];
+        foreach ($get_terpakai as $item) {
+            $data_terpakai_akomodasi[$item->id_akomodasi] = [
+                'qty' => $item->ttl_qty_pengajuan,
+                'total' => $item->ttl_total_pengajuan
+            ];
+        }
+
         $list_bukti_penggunaan = $this->db->get_where('kons_tr_kasbon_project_bukti_penggunaan', ['id_header_kasbon' => $id_header])->result();
 
         $creator_user = $this->db->get_where('users', ['id_user' => $get_header->created_by])->row();
@@ -4021,6 +4042,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_kasbon_custom' => $get_kasbon_akomodasi_custom,
             'list_budget_tambahan' => $data_budget_tambahan,
             'data_list_kasbon_akomodasi' => $data_list_kasbon_akomodasi,
+            'data_terpakai_akomodasi' => $data_terpakai_akomodasi,
             'data_list_kasbon_akomodasi_custom' => $data_list_kasbon_akomodasi_custom,
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,
@@ -4061,16 +4083,17 @@ class Kasbon_project extends Admin_Controller
 
         $data_budget_tambahan = [];
 
-        $this->db->select('a.id, a.id_item, SUM(a.budget_tambahan) as ttl_budget_tambahan, SUM(a.qty_budget_tambahan) as ttl_qty_budget_tambahan');
+        $this->db->select('a.id_detail, SUM(a.budget_tambahan) as ttl_budget_tambahan, SUM(a.qty_budget_tambahan) as ttl_qty_budget_tambahan');
         $this->db->from('kons_tr_kasbon_req_ovb_akomodasi_detail a');
         $this->db->join('kons_tr_kasbon_req_ovb_akomodasi_header b', 'b.id_request_ovb = a.id_request_ovb');
         $this->db->where('b.id_spk_budgeting', $get_header->id_spk_budgeting);
         $this->db->where('b.sts', '1');
-        $this->db->group_by('a.id_item');
+        $this->db->group_by('a.id_detail');
         $get_data_ovb = $this->db->get()->result();
 
+        // Key = id baris budgeting akomodasi (sama dengan halaman add)
         foreach ($get_data_ovb as $item) {
-            $data_budget_tambahan[$item->id] = [
+            $data_budget_tambahan[$item->id_detail] = [
                 'budget_tambahan' => $item->ttl_budget_tambahan,
                 'qty_budget_tambahan' => $item->ttl_qty_budget_tambahan
             ];
@@ -4110,6 +4133,23 @@ class Kasbon_project extends Admin_Controller
             ];
         }
 
+        // Terpakai = pemakaian kasbon LAIN, kasbon yang sedang diedit tidak ikut dihitung
+        $this->db->select('a.id_akomodasi, SUM(a.qty_pengajuan) as ttl_qty_pengajuan, SUM(a.total_pengajuan) as ttl_total_pengajuan');
+        $this->db->from('kons_tr_kasbon_project_akomodasi a');
+        $this->db->where('a.id_spk_budgeting', $get_header->id_spk_budgeting);
+        $this->db->where('a.id_header !=', $id_header);
+        $this->db->where('a.deleted_at IS NULL');
+        $this->db->group_by('a.id_akomodasi');
+        $get_terpakai = $this->db->get()->result();
+
+        $data_terpakai_akomodasi = [];
+        foreach ($get_terpakai as $item) {
+            $data_terpakai_akomodasi[$item->id_akomodasi] = [
+                'qty' => $item->ttl_qty_pengajuan,
+                'total' => $item->ttl_total_pengajuan
+            ];
+        }
+
         $list_users = $this->db->select('id_user, nm_lengkap, username, employee_id')
             ->from('users')
             ->where('st_aktif', 1)
@@ -4130,6 +4170,7 @@ class Kasbon_project extends Admin_Controller
             'list_data_kasbon' => $get_data_akomodasi,
             'list_budget_tambahan' => $data_budget_tambahan,
             'data_list_kasbon_akomodasi' => $data_list_kasbon_akomodasi,
+            'data_terpakai_akomodasi' => $data_terpakai_akomodasi,
             'list_users' => $list_users,
             'list_bukti_penggunaan' => $list_bukti_penggunaan,
             'creator_user' => $creator_user,

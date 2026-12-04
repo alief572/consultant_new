@@ -280,8 +280,8 @@ if (!$is_in_team) {
           $ttl_total_estimasi_subcont += $item->total_budget_estimasi;
           $ttl_qty_terpakai_subcont += $item->qty_terpakai;
           $ttl_total_terpakai_subcont += ($item->qty_terpakai > 0) ? $item->total_terpakai : 0;
-          $ttl_qty_sebelum += ($item->aktual_terpakai - $item->qty_overbudget);
-          $ttl_sisa_budget_sebelum += ($item->sisa_budget - $item->total_overbudget);
+          $ttl_qty_sebelum += $qty_sisa_sebelum;
+          $ttl_sisa_budget_sebelum += $sisa_budget_sebelum;
           $ttl_qty_overbudget += $item->qty_overbudget;
           $ttl_total_overbudget += ($item->qty_overbudget > 0) ? $item->total_terpakai : 0;
         }
@@ -324,8 +324,8 @@ if (!$is_in_team) {
           $ttl_total_estimasi_subcont += $item->total_budget_estimasi;
           $ttl_qty_terpakai_subcont += $item->qty_terpakai;
           $ttl_total_terpakai_subcont += ($item->qty_terpakai > 0) ? $item->total_terpakai : 0;
-          $ttl_qty_sebelum += ($item->aktual_terpakai - $item->qty_overbudget);
-          $ttl_sisa_budget_sebelum += ($item->sisa_budget - $item->total_overbudget);
+          $ttl_qty_sebelum += $qty_sisa_sebelum;
+          $ttl_sisa_budget_sebelum += $sisa_budget_sebelum;
           $ttl_qty_overbudget += $item->qty_overbudget;
           $ttl_total_overbudget += ($item->qty_overbudget > 0) ? $item->total_terpakai : 0;
         }
@@ -574,8 +574,8 @@ if (!$is_in_team) {
 
           $ttl_estimasi_akomodasi += $item->total_budget_estimasi;
           $ttl_pengajuan_akomodasi += $item->total_pengajuan;
-          $ttl_aktual_akomodasi += ($item->aktual_terpakai - $item->qty_pengajuan);
-          $ttl_sisa_akomodasi += ($item->sisa_budget - $item->total_pengajuan);
+          $ttl_aktual_akomodasi += $sisa_qty_setelah;
+          $ttl_sisa_akomodasi += $sisa_budget_setelah;
         }
         ?>
       </tbody>
@@ -745,8 +745,8 @@ if (!$is_in_team) {
 
           $ttl_estimasi_others += $item->total_budget_estimasi;
           $ttl_pengajuan_others += $item->total_pengajuan;
-          $ttl_aktual_others += ($item->aktual_terpakai - $item->qty_pengajuan);
-          $ttl_sisa_others += ($item->sisa_budget - $item->total_pengajuan);
+          $ttl_aktual_others += $sisa_qty_setelah;
+          $ttl_sisa_others += $sisa_budget_setelah;
         }
         ?>
       </tbody>
@@ -918,8 +918,8 @@ if (!$is_in_team) {
 
           $ttl_estimasi_lab += $item->total_budget_estimasi;
           $ttl_pengajuan_lab += $item->total_pengajuan;
-          $ttl_aktual_lab += ($item->aktual_terpakai - $item->qty_pengajuan);
-          $ttl_sisa_lab += ($item->sisa_budget - $item->total_pengajuan);
+          $ttl_aktual_lab += $sisa_qty_setelah;
+          $ttl_sisa_lab += $sisa_budget_setelah;
         }
         ?>
       </tbody>
@@ -1091,8 +1091,8 @@ if (!$is_in_team) {
 
           $ttl_estimasi_subcont_tenaga_ahli += $item->total_budget_estimasi;
           $ttl_pengajuan_subcont_tenaga_ahli += $item->total_pengajuan;
-          $ttl_aktual_subcont_tenaga_ahli += ($item->aktual_terpakai - $item->qty_pengajuan);
-          $ttl_sisa_subcont_tenaga_ahli += ($item->sisa_budget - $item->total_pengajuan);
+          $ttl_aktual_subcont_tenaga_ahli += $sisa_qty_setelah;
+          $ttl_sisa_subcont_tenaga_ahli += $sisa_budget_setelah;
         }
         ?>
       </tbody>
@@ -1264,8 +1264,8 @@ if (!$is_in_team) {
 
           $ttl_estimasi_subcont_perusahaan += $item->total_budget_estimasi;
           $ttl_pengajuan_subcont_perusahaan += $item->total_pengajuan;
-          $ttl_aktual_subcont_perusahaan += ($item->aktual_terpakai - $item->qty_pengajuan);
-          $ttl_sisa_subcont_perusahaan += ($item->sisa_budget - $item->total_pengajuan);
+          $ttl_aktual_subcont_perusahaan += $sisa_qty_setelah;
+          $ttl_sisa_subcont_perusahaan += $sisa_budget_setelah;
         }
         ?>
       </tbody>

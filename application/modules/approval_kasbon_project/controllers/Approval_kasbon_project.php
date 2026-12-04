@@ -406,6 +406,42 @@ class Approval_kasbon_project extends Admin_Controller
         ]);
     }
 
+    /**
+     * Pemakaian budget oleh kasbon yang dibuat SEBELUM kasbon ini, per item.
+     * Nilai terpakai pada item kasbon ini ikut dihitung ulang dari sini, tidak
+     * memakai snapshot tersimpan (bisa sudah basi atau salah). Database tidak diubah.
+     */
+    private function _get_prior_usage($table, $key, $header, array $submitted_items)
+    {
+        $this->db->select('a.' . $key . ', SUM(a.qty_pengajuan) as ttl_qty_pengajuan, SUM(a.total_pengajuan) as ttl_total_pengajuan');
+        $this->db->from($table . ' a');
+        $this->db->join('kons_tr_kasbon_project_header h', 'h.id = a.id_header');
+        $this->db->where('a.id_spk_budgeting', $header->id_spk_budgeting);
+        $this->db->where('a.id_header !=', $header->id);
+        $this->db->where('a.deleted_at IS NULL');
+        $this->db->where('h.deleted_at IS NULL');
+        $this->db->where('h.created_date <', $header->created_date);
+        $this->db->group_by('a.' . $key);
+
+        $map = [];
+        foreach ($this->db->get()->result() as $row) {
+            $map[$row->$key] = $row;
+        }
+
+        foreach ($submitted_items as $item) {
+            // item custom tanpa referensi budgeting tetap memakai nilai tersimpan
+            if (empty($item->$key)) {
+                continue;
+            }
+            $prior = isset($map[$item->$key]) ? $map[$item->$key] : null;
+            $item->qty_terpakai = $prior ? (float) $prior->ttl_qty_pengajuan : 0;
+            $item->total_terpakai = $prior ? (float) $prior->ttl_total_pengajuan : 0;
+            $item->nominal_terpakai = (float) $item->price_unit_estimasi;
+        }
+
+        return $map;
+    }
+
     public function approval_kasbon($id_kasbon)
     {
         $id_kasbon = urldecode($id_kasbon);
@@ -434,6 +470,7 @@ class Approval_kasbon_project extends Admin_Controller
         $this->db->where('a.sts', null);
         $this->db->where('a.custom_subcont', '0');
         $get_kasbon_subcont = $this->db->get()->result();
+        $this->_get_prior_usage('kons_tr_kasbon_project_subcont', 'id_aktifitas', $get_header, $get_kasbon_subcont);
 
         $this->db->from('kons_tr_kasbon_project_subcont a');
         $this->db->where('a.id_header', $id_kasbon);
@@ -468,18 +505,7 @@ class Approval_kasbon_project extends Admin_Controller
             }
         }
 
-        $this->db->select('a.id_akomodasi, SUM(a.qty_pengajuan) as ttl_qty_pengajuan, SUM(a.total_pengajuan) as ttl_total_pengajuan');
-        $this->db->from('kons_tr_kasbon_project_akomodasi a');
-        $this->db->where('a.id_spk_budgeting', $id_spk_budgeting);
-        $this->db->where('a.id_header !=', $id_kasbon);
-        $this->db->where('a.deleted_at IS NULL');
-        $this->db->group_by('a.id_akomodasi');
-        $get_prior_akomodasi = $this->db->get()->result();
-
-        $prior_akomodasi_map = [];
-        foreach ($get_prior_akomodasi as $p) {
-            $prior_akomodasi_map[$p->id_akomodasi] = $p;
-        }
+        $prior_akomodasi_map = $this->_get_prior_usage('kons_tr_kasbon_project_akomodasi', 'id_akomodasi', $get_header, $get_kasbon_akomodasi_submitted);
 
         $this->db->select('c.id_akomodasi, SUM(b.budget_tambahan) as total_budget_tambahan, SUM(b.qty_budget_tambahan) as ttl_qty_tambahan');
         $this->db->from('kons_tr_kasbon_req_ovb_akomodasi_header a');
@@ -601,18 +627,7 @@ class Approval_kasbon_project extends Admin_Controller
             }
         }
 
-        $this->db->select('a.id_others, SUM(a.qty_pengajuan) as ttl_qty_pengajuan, SUM(a.total_pengajuan) as ttl_total_pengajuan');
-        $this->db->from('kons_tr_kasbon_project_others a');
-        $this->db->where('a.id_spk_budgeting', $id_spk_budgeting);
-        $this->db->where('a.id_header !=', $id_kasbon);
-        $this->db->where('a.deleted_at IS NULL');
-        $this->db->group_by('a.id_others');
-        $get_prior_others = $this->db->get()->result();
-
-        $prior_others_map = [];
-        foreach ($get_prior_others as $p) {
-            $prior_others_map[$p->id_others] = $p;
-        }
+        $prior_others_map = $this->_get_prior_usage('kons_tr_kasbon_project_others', 'id_others', $get_header, $get_kasbon_others_submitted);
 
         $this->db->select('c.id_others, SUM(b.budget_tambahan) as total_budget_tambahan, SUM(b.qty_budget_tambahan) as ttl_qty_tambahan');
         $this->db->from('kons_tr_kasbon_req_ovb_others_header a');
@@ -734,18 +749,7 @@ class Approval_kasbon_project extends Admin_Controller
             }
         }
 
-        $this->db->select('a.id_lab, SUM(a.qty_pengajuan) as ttl_qty_pengajuan, SUM(a.total_pengajuan) as ttl_total_pengajuan');
-        $this->db->from('kons_tr_kasbon_project_lab a');
-        $this->db->where('a.id_spk_budgeting', $id_spk_budgeting);
-        $this->db->where('a.id_header !=', $id_kasbon);
-        $this->db->where('a.deleted_at IS NULL');
-        $this->db->group_by('a.id_lab');
-        $get_prior_lab = $this->db->get()->result();
-
-        $prior_lab_map = [];
-        foreach ($get_prior_lab as $p) {
-            $prior_lab_map[$p->id_lab] = $p;
-        }
+        $prior_lab_map = $this->_get_prior_usage('kons_tr_kasbon_project_lab', 'id_lab', $get_header, $get_kasbon_lab_submitted);
 
         $this->db->select('c.id_lab, SUM(b.budget_tambahan) as total_budget_tambahan, SUM(b.qty_budget_tambahan) as ttl_qty_tambahan');
         $this->db->from('kons_tr_kasbon_req_ovb_lab_header a');
@@ -867,18 +871,7 @@ class Approval_kasbon_project extends Admin_Controller
             }
         }
 
-        $this->db->select('a.id_subcont, SUM(a.qty_pengajuan) as ttl_qty_pengajuan, SUM(a.total_pengajuan) as ttl_total_pengajuan');
-        $this->db->from('kons_tr_kasbon_project_subcont_tenaga_ahli a');
-        $this->db->where('a.id_spk_budgeting', $id_spk_budgeting);
-        $this->db->where('a.id_header !=', $id_kasbon);
-        $this->db->where('a.deleted_at IS NULL');
-        $this->db->group_by('a.id_subcont');
-        $get_prior_subcont_tenaga_ahli = $this->db->get()->result();
-
-        $prior_subcont_tenaga_ahli_map = [];
-        foreach ($get_prior_subcont_tenaga_ahli as $p) {
-            $prior_subcont_tenaga_ahli_map[$p->id_subcont] = $p;
-        }
+        $prior_subcont_tenaga_ahli_map = $this->_get_prior_usage('kons_tr_kasbon_project_subcont_tenaga_ahli', 'id_subcont', $get_header, $get_kasbon_subcont_tenaga_ahli_submitted);
 
         $this->db->select('c.id_subcont, SUM(b.budget_tambahan) as total_budget_tambahan, SUM(b.qty_budget_tambahan) as ttl_qty_tambahan');
         $this->db->from('kons_tr_kasbon_req_ovb_subcont_tenaga_ahli_header a');
@@ -1000,18 +993,7 @@ class Approval_kasbon_project extends Admin_Controller
             }
         }
 
-        $this->db->select('a.id_subcont, SUM(a.qty_pengajuan) as ttl_qty_pengajuan, SUM(a.total_pengajuan) as ttl_total_pengajuan');
-        $this->db->from('kons_tr_kasbon_project_subcont_perusahaan a');
-        $this->db->where('a.id_spk_budgeting', $id_spk_budgeting);
-        $this->db->where('a.id_header !=', $id_kasbon);
-        $this->db->where('a.deleted_at IS NULL');
-        $this->db->group_by('a.id_subcont');
-        $get_prior_subcont_perusahaan = $this->db->get()->result();
-
-        $prior_subcont_perusahaan_map = [];
-        foreach ($get_prior_subcont_perusahaan as $p) {
-            $prior_subcont_perusahaan_map[$p->id_subcont] = $p;
-        }
+        $prior_subcont_perusahaan_map = $this->_get_prior_usage('kons_tr_kasbon_project_subcont_perusahaan', 'id_subcont', $get_header, $get_kasbon_subcont_perusahaan_submitted);
 
         $this->db->select('c.id_subcont, SUM(b.budget_tambahan) as total_budget_tambahan, SUM(b.qty_budget_tambahan) as ttl_qty_tambahan');
         $this->db->from('kons_tr_kasbon_req_ovb_subcont_perusahaan_header a');
