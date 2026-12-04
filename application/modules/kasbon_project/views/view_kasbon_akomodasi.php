@@ -245,9 +245,9 @@ if (!$is_in_team) {
                     foreach ($list_akomodasi as $item) {
                         $no++;
 
-                        $qty_terpakai = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['qty_pengajuan'] : 0;
-                        $nominal_terpakai = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['nominal_pengajuan'] : 0;
-                        $total_terpakai = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['total_pengajuan'] : 0;
+                        $qty_terpakai = (isset($data_terpakai_akomodasi[$item->id_akomodasi])) ? $data_terpakai_akomodasi[$item->id_akomodasi]['qty'] : 0;
+                        $nominal_terpakai = $item->price_unit_final;
+                        $total_terpakai = (isset($data_terpakai_akomodasi[$item->id_akomodasi])) ? $data_terpakai_akomodasi[$item->id_akomodasi]['total'] : 0;
 
                         $qty_overbudget = (isset($list_budget_tambahan[$item->id])) ? $list_budget_tambahan[$item->id]['qty_budget_tambahan'] : 0;
                         $budget_overbudget = (isset($list_budget_tambahan[$item->id])) ? $list_budget_tambahan[$item->id]['budget_tambahan'] : 0;

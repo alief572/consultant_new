@@ -236,16 +236,36 @@ if (!$is_in_team) {
                     $ttl_qty_overbudget = 0;
                     $ttl_total_overbudget = 0;
 
+                    // Data estimasi/terpakai/overbudget per id_akomodasi, dipakai di tabel pengajuan
+                    $data_info_akomodasi = [];
+
                     foreach ($list_akomodasi as $item) {
                         $no++;
 
-                        $qty_terpakai = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['qty_pengajuan'] : 0;
-                        $nominal_terpakai = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['nominal_pengajuan'] : 0;
-                        $total_terpakai = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['total_pengajuan'] : 0;
+                        $qty_terpakai = (isset($data_terpakai_akomodasi[$item->id_akomodasi])) ? $data_terpakai_akomodasi[$item->id_akomodasi]['qty'] : 0;
+                        $nominal_terpakai = $item->price_unit_final;
+                        $total_terpakai = (isset($data_terpakai_akomodasi[$item->id_akomodasi])) ? $data_terpakai_akomodasi[$item->id_akomodasi]['total'] : 0;
 
                         $qty_overbudget = (isset($list_budget_tambahan[$item->id])) ? $list_budget_tambahan[$item->id]['qty_budget_tambahan'] : 0;
                         $budget_overbudget = (isset($list_budget_tambahan[$item->id])) ? $list_budget_tambahan[$item->id]['budget_tambahan'] : 0;
                         $total_overbudget = $budget_overbudget;
+
+                        $data_info_akomodasi[$item->id_akomodasi] = [
+                            'qty_estimasi' => $item->qty_final,
+                            'price_unit_estimasi' => $item->price_unit_final,
+                            'total_estimasi' => $item->total_final,
+                            'qty_terpakai' => $qty_terpakai,
+                            'nominal_terpakai' => $nominal_terpakai,
+                            'total_terpakai' => $total_terpakai,
+                            'qty_overbudget' => $qty_overbudget,
+                            'nominal_overbudget' => $item->price_unit_final,
+                            'total_overbudget' => $total_overbudget,
+                            'qty_budget_tambahan' => $qty_overbudget,
+                            'budget_tambahan' => $budget_overbudget,
+                            // sama dengan halaman add: sisa qty dan sisa budget sebelum pengajuan ini
+                            'aktual_terpakai' => ($item->qty_final + $qty_overbudget) - $qty_terpakai,
+                            'sisa_budget' => ($item->price_unit_final * $item->qty_final) - $total_terpakai + $budget_overbudget
+                        ];
 
                         echo '<tr>';
 
@@ -253,41 +273,32 @@ if (!$is_in_team) {
                         echo '<td>' . (!empty($item->nm_biaya) ? $item->nm_biaya : $item->nm_item) . '</td>';
                         echo '<td class="text-center">';
                         echo number_format($item->qty_final);
-                        echo '<input type="hidden" name="dt[' . $no . '][qty_estimasi]" value="' . $item->qty_final . '">';
                         echo '</td>';
                         echo '<td class="text-right">';
                         echo number_format($item->price_unit_final, 2);
-                        echo '<input type="hidden" name="dt[' . $no . '][price_unit_estimasi]" value="' . $item->price_unit_final . '">';
                         echo '</td>';
                         echo '<td class="text-right">';
                         echo number_format($item->total_final, 2);
-                        echo '<input type="hidden" name="dt[' . $no . '][total_estimasi]" value="' . $item->total_final . '">';
                         echo '</td>';
 
                         echo '<td class="text-center">';
                         echo number_format($qty_terpakai, 2);
-                        echo '<input type="hidden" name="dt[' . $no . '][qty_terpakai]" value="' . $qty_terpakai . '">';
                         echo '</td>';
                         echo '<td class="text-right">';
                         echo ($qty_terpakai > 0) ? number_format($nominal_terpakai, 2) : '-';
-                        echo '<input type="hidden" name="dt[' . $no . '][nominal_terpakai]" value="' . $nominal_terpakai . '">';
                         echo '</td>';
                         echo '<td class="text-right">';
                         echo ($qty_terpakai > 0) ? number_format($total_terpakai, 2) : '-';
-                        echo '<input type="hidden" name="dt[' . $no . '][total_terpakai]" value="' . $total_terpakai . '">';
                         echo '</td>';
 
                         echo '<td class="text-center">';
                         echo number_format($qty_overbudget, 2);
-                        echo '<input type="hidden" name="dt[' . $no . '][qty_overbudget]" value="' . $qty_overbudget . '">';
                         echo '</td>';
                         echo '<td class="text-right">';
                         echo ($qty_overbudget > 0) ? number_format($item->price_unit_final, 2) : '-';
-                        echo '<input type="hidden" name="dt[' . $no . '][nominal_overbudget]" value="' . $item->price_unit_final . '">';
                         echo '</td>';
                         echo '<td class="text-right">';
                         echo ($qty_overbudget > 0) ? number_format($total_overbudget, 2) : '-';
-                        echo '<input type="hidden" name="dt[' . $no . '][total_overbudget]" value="' . $total_overbudget . '">';
                         echo '</td>';
 
                         echo '</tr>';
@@ -351,10 +362,26 @@ if (!$is_in_team) {
                             $nominal_pengajuan = $item->nominal_pengajuan;
                             $total_pengajuan = $item->total_pengajuan;
 
-                            $qty_budget_tambahan = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['qty_budget_tambahan'] : 0;
-                            $budget_tambahan = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['budget_tambahan'] : 0;
-                            $aktual_terpakai = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['aktual_terpakai'] : 0;
-                            $sisa_budget = (isset($data_list_kasbon_akomodasi[$item->id_akomodasi])) ? $data_list_kasbon_akomodasi[$item->id_akomodasi]['sisa_budget'] : 0;
+                            if (isset($data_info_akomodasi[$item->id_akomodasi])) {
+                                $info = $data_info_akomodasi[$item->id_akomodasi];
+                            } else {
+                                // item custom (tanpa baris budgeting): pakai nilai tersimpan
+                                $info = [
+                                    'qty_estimasi' => $item->qty_estimasi,
+                                    'price_unit_estimasi' => $item->price_unit_estimasi,
+                                    'total_estimasi' => $item->total_budget_estimasi,
+                                    'qty_terpakai' => $item->qty_terpakai,
+                                    'nominal_terpakai' => $item->nominal_terpakai,
+                                    'total_terpakai' => $item->total_terpakai,
+                                    'qty_overbudget' => $item->qty_overbudget,
+                                    'nominal_overbudget' => $item->nominal_overbudget,
+                                    'total_overbudget' => $item->total_overbudget,
+                                    'qty_budget_tambahan' => $item->qty_budget_tambahan,
+                                    'budget_tambahan' => $item->budget_tambahan,
+                                    'aktual_terpakai' => $item->aktual_terpakai,
+                                    'sisa_budget' => $item->sisa_budget
+                                ];
+                            }
 
                             echo '<tr>';
 
@@ -377,10 +404,9 @@ if (!$is_in_team) {
                             echo '</td>';
                             echo '<td class="text-right">';
                             echo '<input type="text" class="form-control form-control-sm text-right auto_num" name="dt[' . $no . '][total_pengajuan]" value="' . $total_pengajuan . '" readonly>';
-                            echo '<input type="hidden" name="dt[' . $no . '][qty_budget_tambahan]" value="' . $qty_budget_tambahan . '">';
-                            echo '<input type="hidden" name="dt[' . $no . '][budget_tambahan]" value="' . $budget_tambahan . '">';
-                            echo '<input type="hidden" name="dt[' . $no . '][aktual_terpakai]" value="' . $aktual_terpakai . '">';
-                            echo '<input type="hidden" name="dt[' . $no . '][sisa_budget]" value="' . $sisa_budget . '">';
+                            foreach ($info as $field => $value) {
+                                echo '<input type="hidden" name="dt[' . $no . '][' . $field . ']" value="' . $value . '">';
+                            }
                             echo '</td>';
 
                             echo '</tr>';
