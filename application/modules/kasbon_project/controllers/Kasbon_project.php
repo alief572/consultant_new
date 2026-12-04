@@ -505,7 +505,7 @@ class Kasbon_project extends Admin_Controller
                     $status = '<span class="badge bg-green">Approved</span>';
                 }
                 if ($get_req_kasbon->sts == '2') {
-                    $status = '<span class="badge bg-red">Rejected by Direktur</span>';
+                    $status = '<span class="badge bg-red">Rejected</span>';
                 }
             }
 
@@ -1238,17 +1238,17 @@ class Kasbon_project extends Admin_Controller
             }
 
             if (!empty($check_req) && $check_req->sts == 2) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             } else if ($item->sts_reject_manage == 1) {
                 $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
             } else if ($item->sts_reject == 1) {
                 if (!empty($check_req) && $check_req->sts == 1) {
                     $sts = '<div class="badge bg-red">Rejected by Finance</div>';
                 } else {
-                    $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                    $sts = '<div class="badge bg-red">Rejected</div>';
                 }
             } else if (!empty($reject_reason)) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             }
 
             $check_payment = $this->db->get_where('payment_approve', array('no_doc' => $item->id, 'status' => 2))->row();
@@ -1442,17 +1442,17 @@ class Kasbon_project extends Admin_Controller
             }
 
             if (!empty($check_req) && $check_req->sts == 2) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             } else if ($item->sts_reject_manage == 1) {
                 $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
             } else if ($item->sts_reject == 1) {
                 if (!empty($check_req) && $check_req->sts == 1) {
                     $sts = '<div class="badge bg-red">Rejected by Finance</div>';
                 } else {
-                    $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                    $sts = '<div class="badge bg-red">Rejected</div>';
                 }
             } else if (!empty($reject_reason)) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             }
 
             $check_payment = $this->db->get_where('payment_approve', array('no_doc' => $item->id, 'status' => 2))->row();
@@ -1647,17 +1647,17 @@ class Kasbon_project extends Admin_Controller
             }
 
             if (!empty($check_req) && $check_req->sts == 2) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             } else if ($item->sts_reject_manage == 1) {
                 $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
             } else if ($item->sts_reject == 1) {
                 if (!empty($check_req) && $check_req->sts == 1) {
                     $sts = '<div class="badge bg-red">Rejected by Finance</div>';
                 } else {
-                    $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                    $sts = '<div class="badge bg-red">Rejected</div>';
                 }
             } else if (!empty($reject_reason)) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             }
 
             $check_payment = $this->db->get_where('payment_approve', array('no_doc' => $item->id, 'status' => 2))->row();
@@ -1850,17 +1850,17 @@ class Kasbon_project extends Admin_Controller
             }
 
             if (!empty($check_req) && $check_req->sts == 2) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             } else if ($item->sts_reject_manage == 1) {
                 $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
             } else if ($item->sts_reject == 1) {
                 if (!empty($check_req) && $check_req->sts == 1) {
                     $sts = '<div class="badge bg-red">Rejected by Finance</div>';
                 } else {
-                    $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                    $sts = '<div class="badge bg-red">Rejected</div>';
                 }
             } else if (!empty($reject_reason)) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             }
 
             $check_payment = $this->db->get_where('payment_approve', array('no_doc' => $item->id, 'status' => 2))->row();
@@ -2053,17 +2053,17 @@ class Kasbon_project extends Admin_Controller
             }
 
             if (!empty($check_req) && $check_req->sts == 2) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             } else if ($item->sts_reject_manage == 1) {
                 $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
             } else if ($item->sts_reject == 1) {
                 if (!empty($check_req) && $check_req->sts == 1) {
                     $sts = '<div class="badge bg-red">Rejected by Finance</div>';
                 } else {
-                    $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                    $sts = '<div class="badge bg-red">Rejected</div>';
                 }
             } else if (!empty($reject_reason)) {
-                $sts = '<div class="badge bg-red">Rejected by Direktur</div>';
+                $sts = '<div class="badge bg-red">Rejected</div>';
             }
 
             $check_payment = $this->db->get_where('payment_approve', array('no_doc' => $item->id, 'status' => 2))->row();
@@ -2278,7 +2278,7 @@ class Kasbon_project extends Admin_Controller
                 $sts = '<button type="button" class="btn btn-sm btn-success">Approved</button>';
             }
             if ($item['sts'] == '2') {
-                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected by Direktur</button>';
+                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected</button>';
             }
 
 
@@ -2408,7 +2408,7 @@ class Kasbon_project extends Admin_Controller
                 $sts = '<button type="button" class="btn btn-sm btn-success">Approved</button>';
             }
             if ($item['sts'] == '2') {
-                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected by Direktur</button>';
+                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected</button>';
             }
 
 
@@ -2538,7 +2538,7 @@ class Kasbon_project extends Admin_Controller
                 $sts = '<button type="button" class="btn btn-sm btn-success">Approved</button>';
             }
             if ($item['sts'] == '2') {
-                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected by Direktur</button>';
+                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected</button>';
             }
 
 
@@ -2668,7 +2668,7 @@ class Kasbon_project extends Admin_Controller
                 $sts = '<button type="button" class="btn btn-sm btn-success">Approved</button>';
             }
             if ($item['sts'] == '2') {
-                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected by Direktur</button>';
+                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected</button>';
             }
 
 
@@ -2798,7 +2798,7 @@ class Kasbon_project extends Admin_Controller
                 $sts = '<button type="button" class="btn btn-sm btn-success">Approved</button>';
             }
             if ($item['sts'] == '2') {
-                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected by Direktur</button>';
+                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected</button>';
             }
 
 
@@ -2925,7 +2925,7 @@ class Kasbon_project extends Admin_Controller
                 $sts = '<button type="button" class="btn btn-sm btn-success">Approved</button>';
             }
             if ($item['sts'] == '2') {
-                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected by Direktur</button>';
+                $sts = '<button type="button" class="btn btn-sm btn-danger">Rejected</button>';
             }
 
 
@@ -5175,9 +5175,55 @@ class Kasbon_project extends Admin_Controller
         $this->template->render('add_request_budget_akomodasi');
     }
 
+    private function _validate_mandatory_kasbon($post, $items_key = 'dt')
+    {
+        $empty_fields = [];
+        $deskripsi = isset($post['deskripsi']) ? trim($post['deskripsi']) : '';
+        $kasbon_bank = isset($post['kasbon_bank']) ? trim($post['kasbon_bank']) : '';
+        $kasbon_bank_number = isset($post['kasbon_bank_number']) ? trim($post['kasbon_bank_number']) : '';
+        $kasbon_bank_account = isset($post['kasbon_bank_account']) ? trim($post['kasbon_bank_account']) : '';
+
+        if (empty($deskripsi)) {
+            $empty_fields[] = 'Deskripsi / Keterangan';
+        }
+        if (empty($kasbon_bank)) {
+            $empty_fields[] = 'Bank';
+        }
+        if (empty($kasbon_bank_number)) {
+            $empty_fields[] = 'Bank Number (Nomor Rekening)';
+        }
+        if (empty($kasbon_bank_account)) {
+            $empty_fields[] = 'Account Name (Nama Pemilik Rekening)';
+        }
+
+        $grand_total = 0;
+        if (!empty($post[$items_key]) && is_array($post[$items_key])) {
+            foreach ($post[$items_key] as $item) {
+                if (isset($item['total_pengajuan'])) {
+                    $grand_total += (float)(str_replace(',', '', $item['total_pengajuan']));
+                }
+            }
+        }
+
+        if ($grand_total <= 0) {
+            $empty_fields[] = 'Item Pengajuan (minimal 1 item harus diisi nominal > 0)';
+        }
+
+        return $empty_fields;
+    }
+
     public function save_kasbon_subcont()
     {
         $post = $this->input->post();
+
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_subcont');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
 
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
@@ -5347,6 +5393,15 @@ class Kasbon_project extends Admin_Controller
     public function update_kasbon_subcont()
     {
         $post = $this->input->post();
+
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_subcont');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
 
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
@@ -5531,6 +5586,15 @@ class Kasbon_project extends Admin_Controller
             $post = json_decode($json, true);
         }
 
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_akomodasi');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
+
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
         $config['max_size'] = 100000000; // Maximum file size in kilobytes (2MB).
@@ -5671,6 +5735,15 @@ class Kasbon_project extends Admin_Controller
     {
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
+
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'dt');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
 
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
@@ -5827,6 +5900,15 @@ class Kasbon_project extends Admin_Controller
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
 
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_others');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
+
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
         $config['max_size'] = 100000000; // Maximum file size in kilobytes (2MB).
@@ -5965,6 +6047,15 @@ class Kasbon_project extends Admin_Controller
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
 
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_lab');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
+
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
         $config['max_size'] = 100000000; // Maximum file size in kilobytes (2MB).
@@ -6083,6 +6174,15 @@ class Kasbon_project extends Admin_Controller
     {
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
+
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_subcont_tenaga_ahli');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
 
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
@@ -6203,6 +6303,15 @@ class Kasbon_project extends Admin_Controller
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
 
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_subcont_perusahaan');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
+
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
         $config['max_size'] = 100000000; // Maximum file size in kilobytes (2MB).
@@ -6320,6 +6429,15 @@ class Kasbon_project extends Admin_Controller
     {
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
+
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_others');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
 
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
@@ -6464,6 +6582,15 @@ class Kasbon_project extends Admin_Controller
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
 
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_lab');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
+
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
         $config['max_size'] = 100000000; // Maximum file size in kilobytes (2MB).
@@ -6591,6 +6718,15 @@ class Kasbon_project extends Admin_Controller
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
 
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_subcont_tenaga_ahli');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
+
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
         $config['max_size'] = 100000000; // Maximum file size in kilobytes (2MB).
@@ -6717,6 +6853,15 @@ class Kasbon_project extends Admin_Controller
     {
         $this->_require_bukti_direct_payment();
         $post = $this->input->post();
+
+        $validation_errors = $this->_validate_mandatory_kasbon($post, 'detail_subcont_perusahaan');
+        if (!empty($validation_errors)) {
+            echo json_encode([
+                'status' => 0,
+                'pesan' => 'Inputan mandatory belum lengkap: ' . implode(', ', $validation_errors)
+            ]);
+            return;
+        }
 
         $config['upload_path'] = './uploads/kasbon_project/'; //path folder
         $config['allowed_types'] = 'gif|jpg|png|jpeg|bmp|pdf|webp'; //type yang dapat diakses bisa anda sesuaikan
@@ -8419,7 +8564,7 @@ class Kasbon_project extends Admin_Controller
             $steps[] = [
                 'icon' => 'fa-times-circle',
                 'color' => '#dc3545',
-                'title' => 'Rejected by Direktur',
+                'title' => 'Rejected',
                 'user' => ucfirst($approved_by_name),
                 'date' => !empty($get_kasbon->approved_date) ? date('d M Y, H:i', strtotime($get_kasbon->approved_date)) : '-',
                 'remark' => !empty($get_kasbon->reject_reason) ? $get_kasbon->reject_reason : '',
