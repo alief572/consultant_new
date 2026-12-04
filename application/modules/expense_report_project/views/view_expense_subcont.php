@@ -236,7 +236,7 @@ if ($selisih_val > 0) {
                                 $isImg = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
                                 echo '<div class="erp-file-chip">';
                                 echo '<div class="erp-file-chip-info" title="' . basename($bp->upload_file) . '">';
-                                echo '<i class="fa ' . ($isImg ? 'fa-file-image-o text-primary' : 'fa-file-pdf-o text-danger') . '"></i> ';
+                                echo '<i class="fa ' . ($isImg ? 'fa-file-image-o text-primary' : (in_array($ext, ['xls', 'xlsx']) ? 'fa-file-excel-o text-success' : 'fa-file-pdf-o text-danger')) . '"></i> ';
                                 echo '<a href="' . base_url($bp->upload_file) . '" class="erp-file-chip-name ' . ($isImg ? 'btn-preview-receipt' : '') . '" target="_blank" data-src="' . base_url($bp->upload_file) . '" data-title="' . basename($bp->upload_file) . '">' . basename($bp->upload_file) . '</a>';
                                 echo '</div>';
                                 echo '<div class="erp-file-chip-actions">';
