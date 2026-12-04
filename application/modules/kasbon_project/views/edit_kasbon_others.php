@@ -227,6 +227,9 @@ if (!$is_in_team) {
                 </thead>
                 <tbody>
                     <?php
+                    // data hidden per item, dikirim dari tabel pengajuan supaya tidak tertukar antar baris
+                    $data_info = [];
+                    $data_info_custom = [];
                     $no = 0;
 
                     $ttl_qty_estimasi = 0;
@@ -242,79 +245,74 @@ if (!$is_in_team) {
                         $qty_pengajuan = (isset($list_arr_kasbon[$item->id_others])) ? $list_arr_kasbon[$item->id_others]['qty_pengajuan'] : 0;
                         $nominal_pengajuan = (isset($list_arr_kasbon[$item->id_others])) ? $list_arr_kasbon[$item->id_others]['nominal_pengajuan'] : 0;
                         $total_pengajuan = (isset($list_arr_kasbon[$item->id_others])) ? $list_arr_kasbon[$item->id_others]['total_pengajuan'] : 0;
-                        $aktual_terpakai = (isset($list_arr_kasbon[$item->id_others])) ? $list_arr_kasbon[$item->id_others]['aktual_terpakai'] : 0;
-                        if ($aktual_terpakai <= 0) {
-                            $aktual_terpakai = $item->qty_final;
-                        }
-                        $sisa_budget = (isset($list_arr_kasbon[$item->id_others])) ? $list_arr_kasbon[$item->id_others]['sisa_budget'] : 0;
-                        if ($sisa_budget <= 0) {
-                            $sisa_budget = $item->total_final;
-                        }
-
-                        $qty_terpakai = (isset($list_arr_kasbon[$item->id_others]['qty_terpakai'])) ? $list_arr_kasbon[$item->id_others]['qty_terpakai'] : 0;
-                        $nominal_terpakai = (isset($list_arr_kasbon[$item->id_others]['nominal_terpakai'])) ? $list_arr_kasbon[$item->id_others]['nominal_terpakai'] : 0;
-                        $total_terpakai = (isset($list_arr_kasbon[$item->id_others]['total_terpakai'])) ? $list_arr_kasbon[$item->id_others]['total_terpakai'] : 0;
 
                         $qty_overbudget = (isset($list_arr_kasbon[$item->id_others]['qty_overbudget'])) ? $list_arr_kasbon[$item->id_others]['qty_overbudget'] : 0;
                         $nominal_overbudget = (isset($list_arr_kasbon[$item->id_others]['nominal_overbudget'])) ? $list_arr_kasbon[$item->id_others]['nominal_overbudget'] : 0;
                         $total_overbudget = (isset($list_arr_kasbon[$item->id_others]['total_overbudget'])) ? $list_arr_kasbon[$item->id_others]['total_overbudget'] : 0;
 
+                        $qty_terpakai = (isset($data_terpakai[$item->id_others])) ? $data_terpakai[$item->id_others]['qty'] : 0;
+                        $nominal_terpakai = $item->price_unit_final;
+                        $total_terpakai = (isset($data_terpakai[$item->id_others])) ? $data_terpakai[$item->id_others]['total'] : 0;
+                        // sisa sebelum pengajuan ini
+                        $aktual_terpakai = ($item->qty_final + $qty_overbudget) - $qty_terpakai;
+                        $sisa_budget = $item->total_final - $total_terpakai + $total_overbudget;
+
+                        $data_info[$item->id_others] = [
+                            'qty_estimasi' => $item->qty_final,
+                            'price_unit_estimasi' => $item->price_unit_final,
+                            'total_budget_estimasi' => $item->total_final,
+                            'qty_terpakai' => $qty_terpakai,
+                            'nominal_terpakai' => $nominal_terpakai,
+                            'total_terpakai' => $total_terpakai,
+                            'qty_overbudget' => $qty_overbudget,
+                            'nominal_overbudget' => $nominal_overbudget,
+                            'total_overbudget' => $total_overbudget,
+                            'sisa_budget' => $sisa_budget,
+                            'aktual_terpakai' => $aktual_terpakai,
+                        ];
+
                         echo '<tr>';
 
                         echo '<td class="text-center">';
                         echo $no;
-                        echo '<input type="hidden" name="detail_others[' . $no . '][id_others]" value="' . $item->id_others . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][id_item]" value="' . $item->id_item . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][nm_item]" value="' . (!empty($item->nm_biaya) ? $item->nm_biaya : $item->nm_item) . '">';
                         echo '</td>';
 
                         echo '<td>' . (!empty($item->nm_biaya) ? $item->nm_biaya : $item->nm_item) . '</td>';
 
                         echo '<td class="text-center">';
                         echo number_format($item->qty_final);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][qty_estimasi]" value="' . $item->qty_final . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo number_format($item->price_unit_final, 2);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][price_unit_estimasi]" value="' . $item->price_unit_final . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo number_format($item->total_final, 2);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][total_budget_estimasi]" value="' . $item->total_final . '">';
                         echo '</td>';
 
                         echo '<td class="text-center">';
                         echo number_format($qty_terpakai);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][qty_terpakai]" value="' . $qty_terpakai . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo ($qty_terpakai > 0) ? number_format($nominal_terpakai, 2) : '-';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][nominal_terpakai]" value="' . $nominal_terpakai . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo ($qty_terpakai > 0) ? number_format($total_terpakai, 2) : '-';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][total_terpakai]" value="' . $total_terpakai . '">';
                         echo '</td>';
 
                         echo '<td class="text-center">';
                         echo number_format($qty_overbudget);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][qty_overbudget]" value="' . $qty_overbudget . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo ($qty_overbudget > 0) ? number_format($nominal_overbudget, 2) : '-';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][nominal_overbudget]" value="' . $nominal_overbudget . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo ($qty_overbudget > 0) ? number_format($total_overbudget, 2) : '-';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][total_overbudget]" value="' . $total_overbudget . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][sisa_budget]" value="' . $sisa_budget . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][aktual_terpakai]" value="' . $aktual_terpakai . '">';
                         echo '</td>';
 
                         echo '</tr>';
@@ -335,80 +333,75 @@ if (!$is_in_team) {
                         $qty_pengajuan = (isset($list_arr_kasbon[$item->id])) ? $list_arr_kasbon[$item->id]['qty_pengajuan'] : 0;
                         $nominal_pengajuan = (isset($list_arr_kasbon[$item->id])) ? $list_arr_kasbon[$item->id]['nominal_pengajuan'] : 0;
                         $total_pengajuan = (isset($list_arr_kasbon[$item->id])) ? $list_arr_kasbon[$item->id]['total_pengajuan'] : 0;
-                        $aktual_terpakai = (isset($list_arr_kasbon[$item->id])) ? $list_arr_kasbon[$item->id]['aktual_terpakai'] : 0;
-                        if ($aktual_terpakai <= 0) {
-                            $aktual_terpakai = $item->estimasi_qty;
-                        }
-                        $sisa_budget = (isset($list_arr_kasbon[$item->id])) ? $list_arr_kasbon[$item->id]['sisa_budget'] : 0;
-                        if ($sisa_budget <= 0) {
-                            $sisa_budget = $item->estimasi_total;
-                        }
-
-                        $qty_terpakai = (isset($list_arr_kasbon[$item->id]['qty_terpakai'])) ? $list_arr_kasbon[$item->id]['qty_terpakai'] : 0;
-                        $nominal_terpakai = (isset($list_arr_kasbon[$item->id]['nominal_terpakai'])) ? $list_arr_kasbon[$item->id]['nominal_terpakai'] : 0;
-                        $total_terpakai = (isset($list_arr_kasbon[$item->id]['total_terpakai'])) ? $list_arr_kasbon[$item->id]['total_terpakai'] : 0;
 
                         $qty_overbudget = (isset($list_arr_kasbon[$item->id]['qty_overbudget'])) ? $list_arr_kasbon[$item->id]['qty_overbudget'] : 0;
                         $nominal_overbudget = (isset($list_arr_kasbon[$item->id]['nominal_overbudget'])) ? $list_arr_kasbon[$item->id]['nominal_overbudget'] : 0;
                         $total_overbudget = (isset($list_arr_kasbon[$item->id]['total_overbudget'])) ? $list_arr_kasbon[$item->id]['total_overbudget'] : 0;
 
+                        $qty_terpakai = (isset($data_terpakai[$item->id])) ? $data_terpakai[$item->id]['qty'] : 0;
+                        $nominal_terpakai = $item->estimasi_harga;
+                        $total_terpakai = (isset($data_terpakai[$item->id])) ? $data_terpakai[$item->id]['total'] : 0;
+                        // sisa sebelum pengajuan ini
+                        $aktual_terpakai = ($item->estimasi_qty + $qty_overbudget) - $qty_terpakai;
+                        $sisa_budget = $item->estimasi_total - $total_terpakai + $total_overbudget;
+
+                        $data_info_custom[$item->id] = [
+                            'qty_estimasi' => $item->estimasi_qty,
+                            'price_unit_estimasi' => $item->estimasi_harga,
+                            'total_budget_estimasi' => $item->estimasi_total,
+                            'qty_terpakai' => $qty_terpakai,
+                            'nominal_terpakai' => $nominal_terpakai,
+                            'total_terpakai' => $total_terpakai,
+                            'qty_overbudget' => $qty_overbudget,
+                            'nominal_overbudget' => $nominal_overbudget,
+                            'total_overbudget' => $total_overbudget,
+                            'sisa_budget' => $sisa_budget,
+                            'aktual_terpakai' => $aktual_terpakai,
+                            'custom_others' => 1,
+                        ];
+
                         echo '<tr>';
 
                         echo '<td class="text-center">';
                         echo $no;
-                        echo '<input type="hidden" name="detail_others[' . $no . '][id_others]" value="' . $item->id . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][id_item]" value="' . $item->id . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][nm_item]" value="' . $item->nm_item . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][custom_others]" value="1">';
                         echo '</td>';
 
                         echo '<td>' . $item->nm_item . '</td>';
 
                         echo '<td class="text-center">';
                         echo number_format($item->estimasi_qty);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][qty_estimasi]" value="' . $item->estimasi_qty . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo number_format($item->estimasi_harga, 2);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][price_unit_estimasi]" value="' . $item->estimasi_harga . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo number_format($item->estimasi_total, 2);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][total_budget_estimasi]" value="' . $item->estimasi_total . '">';
                         echo '</td>';
 
                         echo '<td class="text-center">';
                         echo number_format($qty_terpakai);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][qty_terpakai]" value="' . $qty_terpakai . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo ($qty_terpakai > 0) ? number_format($nominal_terpakai, 2) : '-';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][nominal_terpakai]" value="' . $nominal_terpakai . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo ($qty_terpakai > 0) ? number_format($total_terpakai, 2) : '-';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][total_terpakai]" value="' . $total_terpakai . '">';
                         echo '</td>';
 
                         echo '<td class="text-center">';
                         echo number_format($qty_overbudget);
-                        echo '<input type="hidden" name="detail_others[' . $no . '][qty_overbudget]" value="' . $qty_overbudget . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo ($qty_overbudget > 0) ? number_format($nominal_overbudget, 2) : '-';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][nominal_overbudget]" value="' . $nominal_overbudget . '">';
                         echo '</td>';
 
                         echo '<td class="text-right">';
                         echo ($qty_overbudget > 0) ? number_format($total_overbudget, 2) : '-';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][total_overbudget]" value="' . $total_overbudget . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][sisa_budget]" value="' . $sisa_budget . '">';
-                        echo '<input type="hidden" name="detail_others[' . $no . '][aktual_terpakai]" value="' . $aktual_terpakai . '">';
                         echo '</td>';
 
                         echo '</tr>';
@@ -492,6 +485,9 @@ if (!$is_in_team) {
                             echo '<input type="hidden" name="detail_others[' . $no . '][id_others]" value="' . $item->id_others . '">';
                             echo '<input type="hidden" name="detail_others[' . $no . '][id_item]" value="' . $item->id_item . '">';
                             echo '<input type="hidden" name="detail_others[' . $no . '][nm_item]" value="' . $item->nm_item . '">';
+                            foreach ($data_info[$item->id_others] as $field => $value) {
+                                echo '<input type="hidden" name="detail_others[' . $no . '][' . $field . ']" value="' . $value . '">';
+                            }
                             echo '</td>';
 
                             echo '<td>';
@@ -542,6 +538,9 @@ if (!$is_in_team) {
                             echo '<input type="hidden" name="detail_others[' . $no . '][id_others]" value="' . $item->id . '">';
                             echo '<input type="hidden" name="detail_others[' . $no . '][id_item]" value="' . $item->id . '">';
                             echo '<input type="hidden" name="detail_others[' . $no . '][nm_item]" value="' . $item->nm_item . '">';
+                            foreach ($data_info_custom[$item->id] as $field => $value) {
+                                echo '<input type="hidden" name="detail_others[' . $no . '][' . $field . ']" value="' . $value . '">';
+                            }
                             echo '</td>';
 
                             echo '<td>';
