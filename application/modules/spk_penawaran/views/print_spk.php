@@ -258,6 +258,72 @@
 </table>
 <br><br>
 
+<h3>Detail Subcont Tenaga Ahli</h3>
+<hr>
+<table width="100%" class="table table-bordered" border="1">
+    <thead>
+        <tr>
+            <th align="center">No.</th>
+            <th align="center">Item</th>
+            <th align="center">Qty</th>
+            <th align="center">Price/Unit Budget</th>
+            <th align="center">Total Budget</th>
+            <th align="center">Keterangan</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php
+        $no_subcont_tenaga_ahli = 1;
+        foreach ($list_subcont_tenaga_ahli as $item_subcont_tenaga_ahli) {
+            echo '<tr>';
+            echo '<td align="center">' . $no_subcont_tenaga_ahli . '</td>';
+            echo '<td align="left">' . $item_subcont_tenaga_ahli->nm_biaya . '</td>';
+            echo '<td align="center">' . number_format($item_subcont_tenaga_ahli->qty) . '</td>';
+            echo '<td align="center">' . number_format($item_subcont_tenaga_ahli->price_unit_budget, 2) . '</td>';
+            echo '<td align="center">' . number_format($item_subcont_tenaga_ahli->total_budget, 2) . '</td>';
+            echo '<td align="left">' . $item_subcont_tenaga_ahli->keterangan . '</td>';
+            echo '</tr>';
+
+            $no_subcont_tenaga_ahli++;
+        }
+        ?>
+    </tbody>
+</table>
+<br><br>
+
+<h3>Detail Subcont Perusahaan</h3>
+<hr>
+<table width="100%" class="table table-bordered" border="1">
+    <thead>
+        <tr>
+            <th align="center">No.</th>
+            <th align="center">Item</th>
+            <th align="center">Qty</th>
+            <th align="center">Price/Unit Budget</th>
+            <th align="center">Total Budget</th>
+            <th align="center">Keterangan</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php
+        $no_subcont_perusahaan = 1;
+        foreach ($list_subcont_perusahaan as $item_subcont_perusahaan) {
+            echo '<tr>';
+            echo '<td align="center">' . $no_subcont_perusahaan . '</td>';
+            echo '<td align="left">' . $item_subcont_perusahaan->nm_biaya . '</td>';
+            echo '<td align="center">' . number_format($item_subcont_perusahaan->qty) . '</td>';
+            echo '<td align="center">' . number_format($item_subcont_perusahaan->price_unit_budget, 2) . '</td>';
+            echo '<td align="center">' . number_format($item_subcont_perusahaan->total_budget, 2) . '</td>';
+            echo '<td align="left">' . $item_subcont_perusahaan->keterangan . '</td>';
+            echo '</tr>';
+
+            $no_subcont_perusahaan++;
+        }
+        ?>
+    </tbody>
+</table>
+<br><br>
+
 <h3>Summary</h3>
 <hr>
 <table width="100%">
