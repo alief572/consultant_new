@@ -3117,7 +3117,7 @@ class Approval_expense_report_project extends Admin_Controller
             }
         }
         if ($get_expense->selisih > 0) {
-            $arr_coa_jurnal = ['5101-01-03', '1103-01-04'];
+            $arr_coa_jurnal = ['5101-01-03', '1103-01-14'];
 
             $coa_bank = '';
             if ($post['id_bank'] !== '') {
@@ -3326,7 +3326,7 @@ class Approval_expense_report_project extends Admin_Controller
                     if ($item_coa->no_perkiraan == '5101-01-03') {
                         $debit = $total_expense;
                     }
-                    if ($item_coa->no_perkiraan == '1030-20-4') {
+                    if ($item_coa->no_perkiraan == '1103-01-14') {
                         $kredit = $total_kasbon;
                     }
                     if ($coa_bank !== '' && $item_coa->no_perkiraan == $coa_bank) {
