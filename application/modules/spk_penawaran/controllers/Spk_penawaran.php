@@ -18,6 +18,10 @@ class SPK_penawaran extends Admin_Controller
     protected $addPermission      = 'SPK_penawaran.Add';
     protected $managePermission = 'SPK_penawaran.Manage';
     protected $deletePermission = 'SPK_penawaran.Delete';
+    protected $editKomisiPermission = 'SPK_penawaran.EditKomisi';
+    // Edit Komisi dibatasi ke user tertentu saja: 7 = admin, 92 = Lita Erika.
+    // is_admin() meloloskan semua anggota group Admin, jadi allowlist ini tetap diperlukan.
+    protected $editKomisiUsers = ['7', '92'];
 
     protected $dbhr;
 
@@ -376,6 +380,134 @@ class SPK_penawaran extends Admin_Controller
         $this->template->render('edit_spk');
     }
 
+    /**
+     * Edit komisi SPK yang sudah terkunci (Waiting Approval / Approved).
+     * Status & approval SPK sengaja tidak disentuh.
+     */
+    private function can_access_edit_komisi()
+    {
+        return has_permission($this->editKomisiPermission)
+            && in_array((string) $this->auth->user_id(), $this->editKomisiUsers, true);
+    }
+
+    public function edit_komisi($id_spk_penawaran)
+    {
+        $this->auth->restrict($this->editKomisiPermission);
+        if (!$this->can_access_edit_komisi()) {
+            show_error('Anda tidak memiliki akses Edit Komisi.', 403, 'Akses ditolak');
+        }
+
+        $id_spk_penawaran = str_replace('|', '/', urldecode($id_spk_penawaran));
+
+        $get_spk_penawaran = $this->db->get_where('kons_tr_spk_penawaran', ['id_spk_penawaran' => $id_spk_penawaran])->row();
+        if (empty($get_spk_penawaran)) {
+            show_404();
+        }
+        if (!$this->Spk_penawaran_model->can_edit_komisi($get_spk_penawaran)) {
+            show_error('SPK ini masih bisa direvisi biasa. Gunakan menu Revisi SPK.', 403, 'Edit Komisi tidak diizinkan');
+        }
+
+        $this->template->title('Edit Komisi SPK');
+        $this->template->set([
+            'list_spk_penawaran' => $get_spk_penawaran,
+            'status_spk' => $this->Spk_penawaran_model->render_status_spk($get_spk_penawaran),
+            'list_komisi_log' => $this->Spk_penawaran_model->get_komisi_log($id_spk_penawaran),
+            'komisi_fields' => $this->Spk_penawaran_model->komisi_fields()
+        ]);
+        $this->template->render('edit_komisi');
+    }
+
+    public function update_komisi()
+    {
+        $this->auth->restrict($this->editKomisiPermission);
+        if (!$this->can_access_edit_komisi()) {
+            echo json_encode(['status' => 0, 'msg' => 'Anda tidak memiliki akses Edit Komisi.']);
+            return;
+        }
+
+        $post = $this->input->post();
+        $id_spk_penawaran = isset($post['id_spk_penawaran']) ? $post['id_spk_penawaran'] : '';
+        $alasan = isset($post['alasan']) ? trim($post['alasan']) : '';
+
+        $get_spk_penawaran = $this->db->get_where('kons_tr_spk_penawaran', ['id_spk_penawaran' => $id_spk_penawaran])->row();
+
+        // Cek ulang saat simpan: status bisa berubah (mis. di-reject) setelah form dibuka.
+        if (!$this->Spk_penawaran_model->can_edit_komisi($get_spk_penawaran)) {
+            echo json_encode(['status' => 0, 'msg' => 'SPK tidak ditemukan atau sudah bisa direvisi biasa. Gunakan menu Revisi SPK.']);
+            return;
+        }
+        if ($alasan === '') {
+            echo json_encode(['status' => 0, 'msg' => 'Alasan perubahan wajib diisi !']);
+            return;
+        }
+
+        $data_lama = [];
+        $data_baru = [];
+        foreach ($this->Spk_penawaran_model->komisi_fields() as $field) {
+            $data_lama[$field] = $get_spk_penawaran->$field;
+
+            // Nama input persen di form memakai prefix "persentase_", sama seperti form revisi.
+            $input_name = (strpos($field, 'persen_') === 0) ? 'persentase_' . substr($field, 7) : $field;
+            $value = isset($post[$input_name]) ? trim($post[$input_name]) : '';
+
+            if (strpos($field, 'nm_') === 0) {
+                $data_baru[$field] = $value;
+                continue;
+            }
+
+            $value = $this->_clean_number($value);
+            if (!is_numeric($value) || $value < 0) {
+                echo json_encode(['status' => 0, 'msg' => 'Persentase / nominal komisi harus berupa angka dan tidak boleh negatif !']);
+                return;
+            }
+            $data_baru[$field] = $value;
+        }
+
+        $ada_perubahan = false;
+        foreach ($data_baru as $field => $value) {
+            $lama = $data_lama[$field];
+            $berubah = (strpos($field, 'nm_') === 0)
+                ? ((string) $lama !== (string) $value)
+                : (round((float) $lama, 2) != round((float) $value, 2));
+            if ($berubah) {
+                $ada_perubahan = true;
+                break;
+            }
+        }
+        if (!$ada_perubahan) {
+            echo json_encode(['status' => 0, 'msg' => 'Tidak ada perubahan komisi.']);
+            return;
+        }
+
+        $this->db->trans_begin();
+
+        // Hanya kolom komisi: sts_spk, approval_*, reject_*, edited_* tidak ikut diubah.
+        $this->db->update('kons_tr_spk_penawaran', $data_baru, ['id_spk_penawaran' => $id_spk_penawaran]);
+        $this->db->insert('kons_tr_spk_komisi_log', [
+            'id_spk_penawaran' => $id_spk_penawaran,
+            'data_lama' => json_encode($data_lama),
+            'data_baru' => json_encode($data_baru),
+            'alasan' => $alasan,
+            'created_by' => $this->auth->user_id(),
+            'created_date' => date('Y-m-d H:i:s')
+        ]);
+
+        if ($this->db->trans_status() === false) {
+            $this->db->trans_rollback();
+            $valid = 0;
+            $msg = 'Please try again later !';
+        } else {
+            $this->db->trans_commit();
+            $valid = 1;
+            $msg = 'Komisi berhasil diperbarui !';
+        }
+
+        echo json_encode([
+            'status' => $valid,
+            'msg' => $msg
+        ]);
+    }
+
     public function print_spk($id_spk_penawaran)
     {
         $id_spk_penawaran = urldecode($id_spk_penawaran);
@@ -683,6 +815,9 @@ class SPK_penawaran extends Admin_Controller
         }
         if (has_permission($this->managePermission) && $this->Spk_penawaran_model->can_revise_spk($item)) {
             $html .= '<li><a href="' . base_url('spk_penawaran/edit_spk/' . $route_id) . '">' . $icon('edit') . '<span>Revisi SPK</span></a></li>';
+        }
+        if ($this->can_access_edit_komisi() && $this->Spk_penawaran_model->can_edit_komisi($item)) {
+            $html .= '<li><a href="' . base_url('spk_penawaran/edit_komisi/' . $route_id) . '">' . $icon('edit') . '<span>Edit Komisi</span></a></li>';
         }
         $html .= '<li><a href="' . base_url('spk_penawaran/print_spk/' . $route_id) . '" target="_blank" rel="noopener">' . $icon('print') . '<span>Cetak SPK</span></a></li>';
         if ($this->auth->user_id() == '7') {

@@ -64,6 +64,39 @@ class Spk_penawaran_model extends BF_Model
             && empty($item->approval_level2_sts);
     }
 
+    /**
+     * Kolom komisi yang boleh diubah lewat fitur Edit Komisi (whitelist).
+     */
+    public function komisi_fields()
+    {
+        $fields = [];
+        foreach (['pemberi_informasi_1', 'pemberi_informasi_2', 'sales_1', 'sales_2'] as $tipe) {
+            $fields[] = 'nm_' . $tipe . '_komisi';
+            $fields[] = 'persen_' . $tipe . '_komisi';
+            $fields[] = 'nominal_' . $tipe . '_komisi';
+        }
+        return $fields;
+    }
+
+    /**
+     * Edit Komisi hanya untuk SPK yang sudah terkunci (tidak bisa Revisi biasa),
+     * supaya tombol Revisi dan Edit Komisi tidak pernah muncul bersamaan.
+     */
+    public function can_edit_komisi($item)
+    {
+        return !empty($item) && !$this->can_revise_spk($item);
+    }
+
+    public function get_komisi_log($id_spk_penawaran)
+    {
+        $this->db->select('a.*, b.nm_lengkap');
+        $this->db->from('kons_tr_spk_komisi_log a');
+        $this->db->join('users b', 'b.id_user = a.created_by', 'left');
+        $this->db->where('a.id_spk_penawaran', $id_spk_penawaran);
+        $this->db->order_by('a.id', 'desc');
+        return $this->db->get()->result();
+    }
+
     public function render_status_spk($item)
     {
         $approval_position = '';
