@@ -760,7 +760,7 @@ class Penawaran extends Admin_Controller
     {
         $post = $this->input->post();
 
-        $required_uploads = ['upload_proposal' => 'Upload Proposal', 'upload_po' => 'Upload PO'];
+        $required_uploads = ['upload_proposal' => 'Upload Proposal'];
         foreach ($required_uploads as $field => $label) {
             if (empty($_FILES[$field]['name'])) {
                 echo json_encode([
