@@ -816,8 +816,10 @@ class SPK_penawaran extends Admin_Controller
         if (has_permission($this->managePermission) && $this->Spk_penawaran_model->can_revise_spk($item)) {
             $html .= '<li><a href="' . base_url('spk_penawaran/edit_spk/' . $route_id) . '">' . $icon('edit') . '<span>Revisi SPK</span></a></li>';
         }
+        // Label sengaja "Revisi SPK": untuk SPK terkunci, revisi yang diizinkan hanya komisi.
+        // Tidak bentrok dengan tombol revisi biasa karena can_edit_komisi() = kebalikan can_revise_spk().
         if ($this->can_access_edit_komisi() && $this->Spk_penawaran_model->can_edit_komisi($item)) {
-            $html .= '<li><a href="' . base_url('spk_penawaran/edit_komisi/' . $route_id) . '">' . $icon('edit') . '<span>Edit Komisi</span></a></li>';
+            $html .= '<li><a href="' . base_url('spk_penawaran/edit_komisi/' . $route_id) . '">' . $icon('edit') . '<span>Revisi SPK</span></a></li>';
         }
         $html .= '<li><a href="' . base_url('spk_penawaran/print_spk/' . $route_id) . '" target="_blank" rel="noopener">' . $icon('print') . '<span>Cetak SPK</span></a></li>';
         if ($this->auth->user_id() == '7') {
