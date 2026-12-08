@@ -165,9 +165,9 @@ $ENABLE_DELETE  = has_permission('Penawaran.Delete');
                             ?>
                         </select>
                     </td>
-                    <td class="pd-5 semi-bold" valign="top" valign="top">Upload Proposal</td>
+                    <td class="pd-5 semi-bold" valign="top" valign="top">Upload Proposal <span class='text-red'>*</span></td>
                     <td class="pd-5" width="390" valign="top">
-                        <input type="file" name="upload_proposal" id="" class="form-control form-control-sm">
+                        <input type="file" name="upload_proposal" id="" class="form-control form-control-sm" required>
                     </td>
 
                 </tr>
@@ -193,9 +193,9 @@ $ENABLE_DELETE  = has_permission('Penawaran.Delete');
                 </tr>
                 <tr>
                     <td colspan="2"></td>
-                    <td class="pd-5 semi-bold" valign="top" valign="top">Upload PO</td>
+                    <td class="pd-5 semi-bold" valign="top" valign="top">Upload PO <span class='text-red'>*</span></td>
                     <td class="pd-5" width="390" valign="top">
-                        <input type="file" name="upload_po" id="" class="form-control form-control-sm">
+                        <input type="file" name="upload_po" id="" class="form-control form-control-sm" required>
                     </td>
                 </tr>
             </table>

@@ -760,6 +760,17 @@ class Penawaran extends Admin_Controller
     {
         $post = $this->input->post();
 
+        $required_uploads = ['upload_proposal' => 'Upload Proposal', 'upload_po' => 'Upload PO'];
+        foreach ($required_uploads as $field => $label) {
+            if (empty($_FILES[$field]['name'])) {
+                echo json_encode([
+                    'status' => 0,
+                    'msg' => $label . ' wajib diisi !'
+                ]);
+                return;
+            }
+        }
+
         $this->db->trans_begin();
         $valid = 1;
         $msg = '';
@@ -783,6 +794,8 @@ class Penawaran extends Admin_Controller
                     ]);
                     if ($this->upload->do_upload($field)) {
                         $file_names[$field] = $this->upload->data('file_name');
+                    } elseif (isset($required_uploads[$field])) {
+                        throw new Exception($required_uploads[$field] . ' gagal: ' . strip_tags($this->upload->display_errors()));
                     }
                 }
             }
