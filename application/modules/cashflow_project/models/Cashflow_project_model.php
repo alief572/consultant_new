@@ -731,10 +731,10 @@ class Cashflow_project_model extends BF_Model
             '{$jenis}' AS jenis_pengeluaran,
             d.nm_item AS item,
             COALESCE(
-                (SELECT SUM(erd.nominal_expense)
+                (SELECT SUM(erd.nominal_expense * erd.qty_expense)
                  FROM kons_tr_expense_report_project_detail erd
                  WHERE erd.id_header_kasbon = h.id AND erd.id_detail_kasbon = d.id),
-                (SELECT SUM(erd2.nominal_expense)
+                (SELECT SUM(erd2.nominal_expense * erd2.qty_expense)
                  FROM kons_tr_expense_report_project_detail erd2
                  WHERE erd2.id_header_kasbon = h.id
                    AND (SELECT COUNT(*) FROM {$detail_table} dx WHERE dx.id_header = h.id) = 1),
