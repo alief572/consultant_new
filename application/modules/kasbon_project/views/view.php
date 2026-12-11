@@ -201,7 +201,6 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">Total</th>
                     <th class="text-center">Tipe</th>
                     <th class="text-center">Status</th>
-                    <th class="text-center">Reject Reason</th>
                     <th class="text-center">Date</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
@@ -299,7 +298,6 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">Total</th>
                     <th class="text-center">Tipe</th>
                     <th class="text-center">Status</th>
-                    <th class="text-center">Reject Reason</th>
                     <th class="text-center">Date</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
@@ -397,7 +395,6 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">Total</th>
                     <th class="text-center">Tipe</th>
                     <th class="text-center">Status</th>
-                    <th class="text-center">Reject Reason</th>
                     <th class="text-center">Date</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
@@ -495,7 +492,6 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">Total</th>
                     <th class="text-center">Tipe</th>
                     <th class="text-center">Status</th>
-                    <th class="text-center">Reject Reason</th>
                     <th class="text-center">Date</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
@@ -593,7 +589,6 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">Total</th>
                     <th class="text-center">Tipe</th>
                     <th class="text-center">Status</th>
-                    <th class="text-center">Reject Reason</th>
                     <th class="text-center">Date</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
@@ -685,13 +680,10 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     data: 'status'
                 },
                 {
-                    data: 'reject_reason'
-                },
-                {
                     data: 'date'
                 },
                 {
-                    data: 'nm_pembuat'
+                    data: 'request_by'
                 }
             ]
         });
@@ -733,13 +725,10 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     data: 'status'
                 },
                 {
-                    data: 'reject_reason'
-                },
-                {
                     data: 'date'
                 },
                 {
-                    data: 'nm_pembuat'
+                    data: 'request_by'
                 }
             ]
         });
@@ -781,13 +770,10 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     data: 'status'
                 },
                 {
-                    data: 'reject_reason'
-                },
-                {
                     data: 'date'
                 },
                 {
-                    data: 'nm_pembuat'
+                    data: 'request_by'
                 }
             ]
         });
@@ -829,13 +815,10 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     data: 'status'
                 },
                 {
-                    data: 'reject_reason'
-                },
-                {
                     data: 'date'
                 },
                 {
-                    data: 'nm_pembuat'
+                    data: 'request_by'
                 }
             ]
         });
@@ -877,13 +860,10 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     data: 'status'
                 },
                 {
-                    data: 'reject_reason'
-                },
-                {
                     data: 'date'
                 },
                 {
-                    data: 'nm_pembuat'
+                    data: 'request_by'
                 }
             ]
         });
