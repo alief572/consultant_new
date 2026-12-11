@@ -162,7 +162,7 @@ class Approval_expense_report_project extends Admin_Controller
 
             $no = 1;
             foreach ($get_expense_detail as $item) {
-                $qty_expense = ($item->qty_expense >= 1) ? $item->qty_expense : 1;
+                $qty_expense = er_effective_qty($item->qty_expense, $item->id_header_kasbon);
                 $datalist_item_expense[$item->id_detail_kasbon] = [
                     'id' => $item->id,
                     'id_detail_kasbon' => $item->id_detail_kasbon,
@@ -260,7 +260,7 @@ class Approval_expense_report_project extends Admin_Controller
 
             $no = 1;
             foreach ($get_expense_detail as $item) {
-                $qty_expense = ($item->qty_expense >= 1) ? $item->qty_expense : 1;
+                $qty_expense = er_effective_qty($item->qty_expense, $item->id_header_kasbon);
                 $datalist_item_expense[$item->id_detail_kasbon] = [
                     'id' => $item->id,
                     'id_detail_kasbon' => $item->id_detail_kasbon,
@@ -350,7 +350,7 @@ class Approval_expense_report_project extends Admin_Controller
 
             $no = 1;
             foreach ($get_expense_detail as $item) {
-                $qty_expense = ($item->qty_expense >= 1) ? $item->qty_expense : 1;
+                $qty_expense = er_effective_qty($item->qty_expense, $item->id_header_kasbon);
                 $datalist_item_expense[$item->id_detail_kasbon] = [
                     'id' => $item->id,
                     'id_detail_kasbon' => $item->id_detail_kasbon,
@@ -440,7 +440,7 @@ class Approval_expense_report_project extends Admin_Controller
 
             $no = 1;
             foreach ($get_expense_detail as $item) {
-                $qty_expense = ($item->qty_expense >= 1) ? $item->qty_expense : 1;
+                $qty_expense = er_effective_qty($item->qty_expense, $item->id_header_kasbon);
                 $datalist_item_expense[$item->id_detail_kasbon] = [
                     'id' => $item->id,
                     'id_detail_kasbon' => $item->id_detail_kasbon,
@@ -530,7 +530,7 @@ class Approval_expense_report_project extends Admin_Controller
 
             $no = 1;
             foreach ($get_expense_detail as $item) {
-                $qty_expense = ($item->qty_expense >= 1) ? $item->qty_expense : 1;
+                $qty_expense = er_effective_qty($item->qty_expense, $item->id_header_kasbon);
                 $datalist_item_expense[$item->id_detail_kasbon] = [
                     'id' => $item->id,
                     'id_detail_kasbon' => $item->id_detail_kasbon,
@@ -619,7 +619,7 @@ class Approval_expense_report_project extends Admin_Controller
 
             $no = 1;
             foreach ($get_expense_detail as $item) {
-                $qty_expense = ($item->qty_expense >= 1) ? $item->qty_expense : 1;
+                $qty_expense = er_effective_qty($item->qty_expense, $item->id_header_kasbon);
                 $datalist_item_expense[$item->id_detail_kasbon] = [
                     'id' => $item->id,
                     'id_detail_kasbon' => $item->id_detail_kasbon,
