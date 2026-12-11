@@ -719,6 +719,13 @@ class Cashflow_project_model extends BF_Model
         AND h.tipe = {$tipe}
         AND pa.id_payment IS NOT NULL AND pa.id_payment <> ''";
 
+        // Aturan qty ER: bila total header ER = SUM(nominal x qty) maka qty asli dipakai (aturan baru, qty pecahan sah),
+        // selain itu qty minimal 1 (ER lama). Sama dengan helper er_effective_qty() di expense_report_helper.php.
+        $er_fractional = "(ABS(
+            (SELECT IFNULL(SUM(x.nominal_expense * x.qty_expense), 0) FROM kons_tr_expense_report_project_detail x WHERE x.id_header_kasbon = h.id)
+            - (SELECT IFNULL(SUM(y.total_expense_report), 0) FROM kons_tr_expense_report_project_header y WHERE y.id_header = h.id)
+        ) < 1)";
+
         // ER part (Kasbon with approved Expense Report, metode_pembayaran=1, er.sts=1)
         // Join ER detail via kasbon header only (id_detail_kasbon doesn't match detail table IDs reliably)
         $sql_parts[] = "SELECT 
@@ -731,10 +738,10 @@ class Cashflow_project_model extends BF_Model
             '{$jenis}' AS jenis_pengeluaran,
             d.nm_item AS item,
             COALESCE(
-                (SELECT SUM(erd.nominal_expense * erd.qty_expense)
+                (SELECT SUM(erd.nominal_expense * IF({$er_fractional}, erd.qty_expense, GREATEST(erd.qty_expense, 1)))
                  FROM kons_tr_expense_report_project_detail erd
                  WHERE erd.id_header_kasbon = h.id AND erd.id_detail_kasbon = d.id),
-                (SELECT SUM(erd2.nominal_expense * erd2.qty_expense)
+                (SELECT SUM(erd2.nominal_expense * IF({$er_fractional}, erd2.qty_expense, GREATEST(erd2.qty_expense, 1)))
                  FROM kons_tr_expense_report_project_detail erd2
                  WHERE erd2.id_header_kasbon = h.id
                    AND (SELECT COUNT(*) FROM {$detail_table} dx WHERE dx.id_header = h.id) = 1),

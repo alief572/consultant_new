@@ -228,13 +228,9 @@ if(empty($tgl_approve_direktur)) {
                                     $ttl_kasbon_exp += ($nominal_kasbon * $qty_kasbon);
                                 }
                             }
-                            if ($qty_expense > 0 && $qty_expense < 1) {
-                                $ttl_exp += $nominal_expense;
-                            } else {
-                                if ($qty_expense > 0) {
-                                    $ttl_exp += ($nominal_expense * $qty_expense);
+                            if ($qty_expense > 0) {
+                                    $ttl_exp += ($nominal_expense * er_effective_qty($qty_expense, $item->id_header_kasbon));
                                 }
-                            }
                         endforeach;
                     }
                     ?>
