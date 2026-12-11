@@ -155,7 +155,7 @@ class Cashflow_project_model extends BF_Model
     /**
      * Get total actual for a given SPK across all tipes.
      * - Kasbon (metode_pembayaran=1): counts approved Expense Report (sts=1) total_expense_report
-     * - Direct Payment (metode_pembayaran=2): counts grand_total where payment_approve.status=2 in db_sendigs_ss
+     * - Direct Payment (metode_pembayaran=2): counts grand_total where payment_approve.id_payment not empty in db_sendigs_ss
      *
      * @param string $id_spk The id_spk_budgeting value
      * @return float Total actual amount
@@ -173,14 +173,14 @@ class Cashflow_project_model extends BF_Model
         $query_er  = $this->db->get();
         $actual_er = ($query_er && $query_er->num_rows() > 0) ? (float) $query_er->row()->total : 0;
 
-        // Approved DP amounts (Direct Payment with payment_approve.status=2)
+        // Approved DP amounts (Direct Payment with payment_approve.id_payment not empty)
         $this->db->select('IFNULL(SUM(a.grand_total), 0) as total', false);
         $this->db->from('kons_tr_kasbon_project_header a');
         $this->db->join($this->sendigs_db_name . '.payment_approve pa', 'pa.no_doc = a.id', 'inner');
         $this->db->where('a.metode_pembayaran', 2);
         $this->db->where('a.id_spk_budgeting', $id_spk);
         $this->db->where('a.tipe !=', 1);
-        $this->db->where('pa.status', 2);
+        $this->db->where("pa.id_payment IS NOT NULL AND pa.id_payment <> ''", null, false);
         $query_dp  = $this->db->get();
         $actual_dp = ($query_dp && $query_dp->num_rows() > 0) ? (float) $query_dp->row()->total : 0;
 
@@ -219,7 +219,7 @@ class Cashflow_project_model extends BF_Model
      * Get approved Direct Payment transactions for a specific SPK, tipe, and year.
      *
      * Direct Payment = metode_pembayaran = 2 in kons_tr_kasbon_project_header.
-     * Approved = payment_approve.status = 2 (cross-database join to db_sendigs_ss).
+     * Approved = payment_approve.id_payment not empty (cross-database join to db_sendigs_ss).
      *
      * @param string $id_spk The id_spk_budgeting value
      * @param int $tipe The transaction tipe (2=Akomodasi, 3=Others, 4=Lab, 5=Subcont TA, 6=Subcont Perusahaan)
@@ -234,7 +234,7 @@ class Cashflow_project_model extends BF_Model
         $this->db->where('a.metode_pembayaran', 2);
         $this->db->where('a.id_spk_budgeting', $id_spk);
         $this->db->where('a.tipe', $tipe);
-        $this->db->where('b.status', 2);
+        $this->db->where("b.id_payment IS NOT NULL AND b.id_payment <> ''", null, false);
         $this->db->where('YEAR(a.created_date)', (int) $year, false);
 
         $query = $this->db->get();
@@ -315,14 +315,14 @@ class Cashflow_project_model extends BF_Model
         $query_er  = $this->db->get();
         $actual_er = ($query_er && $query_er->num_rows() > 0) ? (float) $query_er->row()->total : 0;
 
-        // Approved DP amounts (Direct Payment with payment_approve.status=2)
+        // Approved DP amounts (Direct Payment with payment_approve.id_payment not empty)
         $this->db->select('IFNULL(SUM(a.grand_total), 0) as total', false);
         $this->db->from('kons_tr_kasbon_project_header a');
         $this->db->join($this->sendigs_db_name . '.payment_approve b', 'b.no_doc = a.id', 'inner');
         $this->db->where('a.metode_pembayaran', 2);
         $this->db->where('a.id_spk_budgeting', $id_spk);
         $this->db->where('a.tipe', $tipe);
-        $this->db->where('b.status', 2);
+        $this->db->where("b.id_payment IS NOT NULL AND b.id_payment <> ''", null, false);
         $query_dp  = $this->db->get();
         $actual_dp = ($query_dp && $query_dp->num_rows() > 0) ? (float) $query_dp->row()->total : 0;
 
@@ -376,7 +376,7 @@ class Cashflow_project_model extends BF_Model
         // Build base UNION query combining DP and ER approved transactions
         $sql_parts = [];
 
-        // DP transactions (Direct Payment, approved via payment_approve.status = 2)
+        // DP transactions (Direct Payment, approved via payment_approve.id_payment not empty)
         $sql_parts[] = "SELECT 
             a.id_spk_budgeting,
             s.nm_customer,
@@ -389,7 +389,7 @@ class Cashflow_project_model extends BF_Model
         INNER JOIN {$this->sendigs_db_name}.payment_approve pa ON pa.no_doc = a.id
         LEFT JOIN kons_tr_spk_budgeting s ON s.id_spk_budgeting = a.id_spk_budgeting
         WHERE a.metode_pembayaran = 2
-        AND pa.status = 2
+        AND pa.id_payment IS NOT NULL AND pa.id_payment <> ''
         AND a.tipe != 1
         AND YEAR(a.created_date) = {$year}";
 
@@ -542,7 +542,7 @@ class Cashflow_project_model extends BF_Model
         INNER JOIN {$this->sendigs_db_name}.payment_approve pa ON pa.no_doc = a.id
         LEFT JOIN kons_tr_spk_budgeting s ON s.id_spk_budgeting = a.id_spk_budgeting
         WHERE a.metode_pembayaran = 2
-        AND pa.status = 2
+        AND pa.id_payment IS NOT NULL AND pa.id_payment <> ''
         AND a.tipe != 1
         AND YEAR(a.created_date) = {$year}";
 
@@ -648,7 +648,7 @@ class Cashflow_project_model extends BF_Model
 
     /**
      * Get approved transactions for a specific SPK and tipe with per-item COA details.
-     * Combines DP (payment_approve.status=2) and ER (sts=1) transactions.
+     * Combines DP (payment_approve.id_payment not empty) and ER (sts=1) transactions.
      * Joins to detail tables and COA master tables to get item-level COA information.
      *
      * @param string $id_spk The id_spk_budgeting value
@@ -698,7 +698,7 @@ class Cashflow_project_model extends BF_Model
         // Build UNION for DP and ER transactions with detail items and COA
         $sql_parts = [];
 
-        // DP part (Direct Payment, metode_pembayaran=2, payment_approve.status=2)
+        // DP part (Direct Payment, metode_pembayaran=2, payment_approve.id_payment not empty)
         $sql_parts[] = "SELECT 
             DATE(h.created_date) AS tanggal_transaksi,
             h.id AS no_transaksi,
@@ -717,7 +717,7 @@ class Cashflow_project_model extends BF_Model
         WHERE h.metode_pembayaran = 2
         AND h.id_spk_budgeting = {$escaped_id_spk}
         AND h.tipe = {$tipe}
-        AND pa.status = 2";
+        AND pa.id_payment IS NOT NULL AND pa.id_payment <> ''";
 
         // ER part (Kasbon with approved Expense Report, metode_pembayaran=1, er.sts=1)
         // Join ER detail via kasbon header only (id_detail_kasbon doesn't match detail table IDs reliably)
