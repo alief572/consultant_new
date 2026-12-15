@@ -420,6 +420,23 @@ class Expense_report_project extends Admin_Controller
         $this->template->render('view');
     }
 
+    // Hanya item yang diajukan di kasbon (atau sudah punya realisasi) yang ditampilkan.
+    // "no" diurutkan ulang karena JavaScript di view me-loop 1..jumlah baris.
+    private function filterItemDiajukan(array $items, array $expense = [])
+    {
+        $hasil = [];
+        foreach ($items as $item) {
+            $diajukan = $item['qty_kasbon'] > 0 && $item['nominal_kasbon'] > 0;
+            $terpakai = ($expense[$item['id_detail_kasbon']]['qty_expense'] ?? 0) > 0;
+            if ($diajukan || $terpakai) {
+                $item['no'] = count($hasil) + 1;
+                $hasil[] = $item;
+            }
+        }
+
+        return $hasil;
+    }
+
     public function add_expense_subcont($id_header)
     {
         $id_header = urldecode($id_header);
@@ -894,7 +911,7 @@ class Expense_report_project extends Admin_Controller
         $list_jurnal_pph21 = $this->Expense_report_project_model->list_jurnal_pph21($id_header);
 
         $data = [
-            'datalist_item' => $datalist_item,
+            'datalist_item' => $this->filterItemDiajukan($datalist_item),
             'id_spk_budgeting' => $get_kasbon_header->id_spk_budgeting,
             'id_header' => $id_header,
             'id_spk_penawaran' => $get_kasbon_header->id_spk_penawaran,
@@ -1490,7 +1507,7 @@ class Expense_report_project extends Admin_Controller
             'list_bukti_pengembalian' => $get_bukti_pengembalian,
             'list_bukti_penggunaan' => $get_bukti_penggunaan,
             'list_bukti_penggunaan_by_detail' => $list_bukti_penggunaan_by_detail,
-            'datalist_item' => $datalist_item,
+            'datalist_item' => $this->filterItemDiajukan($datalist_item, $datalist_item_expense),
             'datalist_item_expense' => $datalist_item_expense,
             'id_spk_budgeting' => $get_kasbon_header->id_spk_budgeting,
             'id_header' => $id_header,
@@ -2077,7 +2094,7 @@ class Expense_report_project extends Admin_Controller
             'list_bukti_pengembalian' => $get_bukti_pengembalian,
             'list_bukti_penggunaan' => $get_bukti_penggunaan,
             'list_bukti_penggunaan_by_detail' => $list_bukti_penggunaan_by_detail,
-            'datalist_item' => $datalist_item,
+            'datalist_item' => $this->filterItemDiajukan($datalist_item, $datalist_item_expense),
             'datalist_item_expense' => $datalist_item_expense,
             'id_spk_budgeting' => $get_kasbon_header->id_spk_budgeting,
             'id_header' => $id_header,
