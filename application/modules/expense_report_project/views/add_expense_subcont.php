@@ -250,19 +250,6 @@ if (!empty($list_jurnal_pph21) && $list_jurnal_pph21['nominal_pph'] > 0) {
                             $count_no++;
                         }
                         ?>
-                        <?php
-                        if ((string) ($tipe) === '2') {
-                            $placeholderExisting = array_map(function ($row) { return strtolower($row['nm_item']); }, $datalist_item);
-                            foreach (['Tiket pesawat', 'Sewa kendaraan'] as $placeholderName) {
-                                if (in_array(strtolower($placeholderName), $placeholderExisting, true)) {
-                                    continue;
-                                }
-                                echo '<tr class="erp-row-placeholder" style="opacity: 0.6;"><td class="text-center">-</td><td><strong>' . html_escape($placeholderName) . '</strong></td>'
-                                    . str_repeat('<td class="text-right">0.00</td>', 6)
-                                    . '<td class="text-center text-muted">-</td><td class="text-center text-muted">-</td></tr>';
-                            }
-                        }
-                        ?>
                     </tbody>
                     <tfoot>
                         <tr>
