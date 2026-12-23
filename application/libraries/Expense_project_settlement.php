@@ -187,6 +187,16 @@ class Expense_project_settlement
     public function prepareInput(array $post, $actor, $allowManage = false)
     {
         $details = $post['detail_subcont'] ?? [];
+        // Kolom realisasi yang dikosongkan user dianggap 0.
+        foreach ($details as &$detail) {
+            foreach (['qty_expense', 'nominal_expense'] as $field) {
+                if (trim((string) ($detail[$field] ?? '')) === '') {
+                    $detail[$field] = '0';
+                }
+            }
+        }
+        unset($detail);
+        $post['detail_subcont'] = $details;
         $calc = $this->calculation($post['id_header'], $details);
         $kasbon = $calc['kasbon'];
         if ((string) $kasbon['sts'] !== '1' || (!$allowManage && (string) $kasbon['created_by'] !== (string) $actor)) {
