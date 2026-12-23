@@ -3897,8 +3897,8 @@ class Expense_report_project extends Admin_Controller
                 $qty_kasbon = str_replace(',', '', $item['qty_kasbon']);
                 $nominal_kasbon = str_replace(',', '', $item['nominal_kasbon']);
 
-                $qty_expense = str_replace(',', '', $item['qty_expense']);
-                $nominal_expense = str_replace(',', '', $item['nominal_expense']);
+                $qty_expense = str_replace(',', '', $item['qty_expense']) ?: 0;
+                $nominal_expense = str_replace(',', '', $item['nominal_expense']) ?: 0;
 
                 if ($qty_expense > 0 && $nominal_expense > 0) {
                     $data_insert_detail[] = [
