@@ -152,12 +152,12 @@ if (count($list_penawaran_subcont_perusahaan) > 0) {
                                 <td style="padding: 0.2rem;">
                                     <select name="informasi_awal_medsos" id="" class="informasi_awal_medsos">
                                         <option value="">- Select Medsos -</option>
-                                        <option value="Youtube" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Youtube') ? 'checked' : '' ?>>Youtube</option>
-                                        <option value="Instagram" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Instagram') ? 'checked' : '' ?>>Instagram</option>
-                                        <option value="Linkedin" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Linkedin') ? 'checked' : '' ?>>Linkedin</option>
-                                        <option value="Website" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Website') ? 'checked' : '' ?>>Website</option>
-                                        <option value="Facebook" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Facebook') ? 'checked' : '' ?>>Facebook</option>
-                                        <option value="Incoming Call" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Incoming Call') ? 'checked' : '' ?>>Incoming Call</option>
+                                        <option value="Youtube" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Youtube') ? 'selected' : '' ?>>Youtube</option>
+                                        <option value="Instagram" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Instagram') ? 'selected' : '' ?>>Instagram</option>
+                                        <option value="Linkedin" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Linkedin') ? 'selected' : '' ?>>Linkedin</option>
+                                        <option value="Website" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Website') ? 'selected' : '' ?>>Website</option>
+                                        <option value="Facebook" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Facebook') ? 'selected' : '' ?>>Facebook</option>
+                                        <option value="Incoming Call" <?= ($list_penawaran->tipe_informasi_awal == 'Medsos' && $list_penawaran->detail_informasi_awal == 'Incoming Call') ? 'selected' : '' ?>>Incoming Call</option>
                                     </select>
                                 </td>
                             </tr>

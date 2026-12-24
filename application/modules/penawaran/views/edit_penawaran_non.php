@@ -741,7 +741,7 @@ $grand_total = (!empty($data_penawaran->grand_total)) ? $data_penawaran->grand_t
         Swal.fire({
             icon: 'warning',
             title: 'Are you sure ?',
-            text: 'This data will be deleted !',
+            text: 'This data will be updated !',
             showConfirmButton: true,
             showCancelButton: true
         }).then((next) => {
