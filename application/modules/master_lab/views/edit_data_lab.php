@@ -98,7 +98,7 @@
                 <label for="harga_ssc">Harga SSC / Titik <span style="color: #ef4444;">*</span></label>
                 <div class="input-group">
                     <span class="input-group-addon input-group-addon-modern">Rp</span>
-                    <input type="text" name="harga_ssc" id="harga_ssc" class="form-control form-control-addon text-right auto_num" value="<?= number_format($data_lab->harga_ssc, 0, '', ',') ?>" placeholder="0">
+                    <input type="text" name="harga_ssc" id="harga_ssc" class="form-control form-control-addon text-right auto_num" value="<?= number_format($data_lab->harga_ssc, 0, '', '') ?>" placeholder="0">
                 </div>
             </div>
         </div>
@@ -108,7 +108,7 @@
                 <label for="harga_lab">Harga Lab / Titik <span style="color: #ef4444;">*</span></label>
                 <div class="input-group">
                     <span class="input-group-addon input-group-addon-modern">Rp</span>
-                    <input type="text" name="harga_lab" id="harga_lab" class="form-control form-control-addon text-right auto_num" value="<?= number_format($data_lab->harga_lab, 0, '', ',') ?>" placeholder="0">
+                    <input type="text" name="harga_lab" id="harga_lab" class="form-control form-control-addon text-right auto_num" value="<?= number_format($data_lab->harga_lab, 0, '', '') ?>" placeholder="0">
                 </div>
             </div>
         </div>
