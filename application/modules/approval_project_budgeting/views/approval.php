@@ -989,7 +989,7 @@ $ENABLE_DELETE  = has_permission('Project_Budgeting.Delete');
 
     $(document).on('click', '.reject_budget', function() {
         var id_spk_budgeting = '<?= $id_spk_budgeting ?>';
-        var reject_reason = $('input[name="reject_reason"]').val();
+        var reject_reason = $('textarea[name="reject_reason"]').val();
 
         Swal.fire({
             icon: 'warning',
