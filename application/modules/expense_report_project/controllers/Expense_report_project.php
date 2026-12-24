@@ -2379,6 +2379,10 @@ class Expense_report_project extends Admin_Controller
             } else {
                 $aksi .= '<a href="' . base_url('expense_report_project/view_expense_subcont/' . $kasbon_url) . '" class="mkb b-blue b-sm" title="Lihat" aria-label="Lihat"><i class="fa fa-eye"></i></a>';
             }
+            $riwayat = log_url_riwayat('kons_tr_expense_report_project_header', $item->id);
+            if ($riwayat !== '') {
+                $aksi .= '<a href="' . html_escape($riwayat) . '" class="mkb b-out b-sm" title="Riwayat" aria-label="Riwayat ' . html_escape($item->id) . '"><i class="fa fa-history"></i></a>';
+            }
             $aksi .= '</div>';
 
             $approval_name = $is_approved ? ($item->approver ?? '-') : ($is_rejected ? ($item->rejector ?? '-') : '-');
@@ -2571,6 +2575,9 @@ class Expense_report_project extends Admin_Controller
 
 
 
+            if ($check_expense->num_rows() > 0) {
+                $option .= log_menu_riwayat('kons_tr_expense_report_project_header', $check_expense->row()->id);
+            }
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2731,6 +2738,9 @@ class Expense_report_project extends Admin_Controller
                 ';
             }
 
+            if ($check_expense->num_rows() > 0) {
+                $option .= log_menu_riwayat('kons_tr_expense_report_project_header', $check_expense->row()->id);
+            }
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2894,6 +2904,9 @@ class Expense_report_project extends Admin_Controller
 
 
 
+            if ($check_expense->num_rows() > 0) {
+                $option .= log_menu_riwayat('kons_tr_expense_report_project_header', $check_expense->row()->id);
+            }
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -3057,6 +3070,9 @@ class Expense_report_project extends Admin_Controller
 
 
 
+            if ($check_expense->num_rows() > 0) {
+                $option .= log_menu_riwayat('kons_tr_expense_report_project_header', $check_expense->row()->id);
+            }
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -3220,6 +3236,9 @@ class Expense_report_project extends Admin_Controller
 
 
 
+            if ($check_expense->num_rows() > 0) {
+                $option .= log_menu_riwayat('kons_tr_expense_report_project_header', $check_expense->row()->id);
+            }
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -3383,6 +3402,9 @@ class Expense_report_project extends Admin_Controller
 
 
 
+            if ($check_expense->num_rows() > 0) {
+                $option .= log_menu_riwayat('kons_tr_expense_report_project_header', $check_expense->row()->id);
+            }
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -3741,6 +3763,8 @@ class Expense_report_project extends Admin_Controller
             }
         }
 
+        log_perubahan('Expense Report Project', 'Tambah', 'Expense report dibuat dan diajukan', 'expense', $id);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -3766,6 +3790,7 @@ class Expense_report_project extends Admin_Controller
         $this->db->trans_start();
 
         $id = $post['id_expense'];
+        $log_lama = log_snapshot('expense', $id);
         $stored = $this->expense_project_settlement->header($id, true);
         $newFlow = $this->expense_project_settlement->isNew($stored);
         if ($newFlow) {
@@ -4009,6 +4034,8 @@ class Expense_report_project extends Admin_Controller
             }
         }
 
+        log_perubahan('Expense Report Project', 'Ubah', 'Expense report diubah', 'expense', $id, $log_lama);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -4045,12 +4072,21 @@ class Expense_report_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = [];
+        foreach ($this->db->select('id')->get_where('kons_tr_expense_report_project_header', ['id_header' => $id])->result() as $expense) {
+            $log_lama[$expense->id] = log_snapshot('expense', $expense->id);
+        }
+
         $update_req_approval = $this->db->update('kons_tr_expense_report_project_header', ['sts_req' => 1], ['id_header' => $id]);
         if (!$update_req_approval) {
             $this->db->trans_rollback();
 
             print_r($this->db->error($update_req_approval));
             exit;
+        }
+
+        foreach ($log_lama as $id_expense => $lama) {
+            log_perubahan('Expense Report Project', 'Ajukan', 'Diajukan untuk approval', 'expense', $id_expense, $lama);
         }
 
         if ($this->db->trans_status() === false) {
@@ -4078,6 +4114,7 @@ class Expense_report_project extends Admin_Controller
         $this->db->trans_begin();
 
         $data_update = array();
+        $log_lama = [];
 
         $this->db->select('a.id');
         $this->db->from('kons_tr_expense_report_project_header a');
@@ -4095,6 +4132,7 @@ class Expense_report_project extends Admin_Controller
                 && (!$allowManage && (string) $header['created_by'] !== (string) $this->auth->user_id())) {
                 continue;
             }
+            $log_lama[$item->id] = log_snapshot('expense', $item->id);
             $data_update[] = [
                 'id' => $item->id,
                 'sts_req' => 1
@@ -4109,6 +4147,10 @@ class Expense_report_project extends Admin_Controller
                 print_r($this->db->last_query());
                 exit;
             }
+        }
+
+        foreach ($log_lama as $id_expense => $lama) {
+            log_perubahan('Expense Report Project', 'Ajukan', 'Diajukan untuk approval', 'expense', $id_expense, $lama);
         }
 
         if ($this->db->trans_status() === false) {
@@ -4135,7 +4177,13 @@ class Expense_report_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = [];
+        foreach ($this->db->select('id')->get_where('kons_tr_expense_report_project_header', ['id_header' => $id])->result() as $expense) {
+            $log_lama[$expense->id] = log_snapshot('expense', $expense->id);
+        }
+
         $get_expense = $this->db->get_where('kons_tr_expense_report_project_header', array('id_header' => $id))->row();
+        $berkas = [];
 
         if (!empty($get_expense)) {
             if ($this->expense_project_settlement->isNew((array) $get_expense)) {
@@ -4152,16 +4200,12 @@ class Expense_report_project extends Admin_Controller
             }
             $get_files = $this->db->get_where('kons_tr_bukti_penggunaan_expense', ['id_header_expense' => $get_expense->id])->result();
             foreach ($get_files as $f) {
-                if (!empty($f->upload_file) && file_exists($f->upload_file)) {
-                    unlink($f->upload_file);
-                }
+                $berkas[] = $f->upload_file;
             }
 
             $get_files_kembali = $this->db->get_where('kons_tr_expense_report_bukti_pengembalian', ['id_header_expense' => $get_expense->id])->result();
             foreach ($get_files_kembali as $fk) {
-                if (!empty($fk->upload_file) && file_exists($fk->upload_file)) {
-                    unlink($fk->upload_file);
-                }
+                $berkas[] = $fk->upload_file ?? null;
             }
 
             $this->db->delete('kons_tr_bukti_penggunaan_expense', array('id_header_expense' => $get_expense->id));
@@ -4171,6 +4215,10 @@ class Expense_report_project extends Admin_Controller
         $this->db->delete('kons_tr_expense_report_project_header', array('id_header' => $id));
         $this->db->delete('kons_tr_expense_report_project_detail', array('id_header_kasbon' => $id));
 
+        foreach ($log_lama as $id_expense => $lama) {
+            log_perubahan('Expense Report Project', 'Hapus', 'Expense report dihapus', 'expense', $id_expense, $lama);
+        }
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -4178,6 +4226,12 @@ class Expense_report_project extends Admin_Controller
             $pesan = 'Gagal menghapus data expense!';
         } else {
             $this->db->trans_commit();
+
+            foreach (array_filter($berkas) as $path) {
+                if (is_file($path)) {
+                    unlink($path);
+                }
+            }
 
             $valid = 1;
             $pesan = 'Data expense berhasil dihapus!';
@@ -4300,7 +4354,9 @@ class Expense_report_project extends Admin_Controller
                 try {
                     $header = $this->expense_project_settlement->header($header['id'], true);
                     $this->expense_project_settlement->assertEditable($header, $this->auth->user_id(), $allowManage);
+                    $log_lama = log_snapshot('expense', $get_file->id_header_expense);
                     $this->db->delete('kons_tr_bukti_penggunaan_expense', ['id' => $id]);
+                    log_perubahan('Expense Report Project', 'Ubah', 'Bukti penggunaan dihapus', 'expense', $get_file->id_header_expense, $log_lama);
                     if (!$this->db->trans_status()) {
                         throw new RuntimeException('Bukti gagal dihapus.');
                     }
@@ -4315,11 +4371,18 @@ class Expense_report_project extends Admin_Controller
                 }
                 return;
             }
-            if (!empty($get_file->upload_file) && file_exists($get_file->upload_file)) {
+            $this->db->trans_begin();
+            $log_lama = log_snapshot('expense', $get_file->id_header_expense);
+            $this->db->delete('kons_tr_bukti_penggunaan_expense', ['id' => $id]);
+            log_perubahan('Expense Report Project', 'Ubah', 'Bukti penggunaan dihapus', 'expense', $get_file->id_header_expense, $log_lama);
+            $berhasil = $this->db->trans_status();
+            $berhasil ? $this->db->trans_commit() : $this->db->trans_rollback();
+            if ($berhasil && !empty($get_file->upload_file) && file_exists($get_file->upload_file)) {
                 unlink($get_file->upload_file);
             }
-            $this->db->delete('kons_tr_bukti_penggunaan_expense', ['id' => $id]);
-            echo json_encode(['status' => 1, 'pesan' => 'File bukti penggunaan berhasil dihapus']);
+            echo json_encode($berhasil
+                ? ['status' => 1, 'pesan' => 'File bukti penggunaan berhasil dihapus']
+                : ['status' => 0, 'pesan' => 'Bukti gagal dihapus.']);
         } else {
             echo json_encode(['status' => 0, 'pesan' => 'File bukti penggunaan tidak ditemukan']);
         }
@@ -4331,7 +4394,14 @@ class Expense_report_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $bukti = $this->db->get_where('kons_tr_expense_report_bukti_pengembalian', ['id' => $id])->row();
+        $log_lama = $bukti ? log_snapshot('expense', $bukti->id_header_expense) : null;
+
         $del_bukti_penggunaan = $this->db->delete('kons_tr_expense_report_bukti_pengembalian', array('id' => $id));
+
+        if ($bukti) {
+            log_perubahan('Expense Report Project', 'Ubah', 'Bukti pengembalian dihapus', 'expense', $bukti->id_header_expense, $log_lama);
+        }
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();

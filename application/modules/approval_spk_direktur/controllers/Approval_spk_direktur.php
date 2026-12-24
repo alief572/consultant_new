@@ -537,6 +537,7 @@ class Approval_spk_direktur extends Admin_Controller
                 ';
                 }
             }
+            $option .= log_butir_riwayat('kons_tr_spk_penawaran', $item->id_spk_penawaran);
             $option .= '</ul>';
 
             $nm_marketing = $item->nm_sales;
@@ -586,6 +587,8 @@ class Approval_spk_direktur extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
+
         $data_arr = [
             'reject_level2_by' => $this->auth->user_id(),
             'reject_level2_date' => date('Y-m-d H:i:s'),
@@ -618,6 +621,10 @@ class Approval_spk_direktur extends Admin_Controller
 
         $update_reject_spk = $this->db->update('kons_tr_spk_penawaran', $data_arr, ['id_spk_penawaran' => $id_spk_penawaran]);
 
+        if (!empty($data_arr)) {
+            log_perubahan('Appr SPK Direktur', 'Tolak', 'SPK ditolak Direktur', 'spk', $id_spk_penawaran, $log_lama);
+        }
+
         if ($this->db->trans_status() === false || empty($data_arr)) {
             $this->db->trans_rollback();
             $valid = 0;
@@ -646,6 +653,8 @@ class Approval_spk_direktur extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
+
         $data_arr = [
             'reject_level2_by' => null,
             'reject_level2_date' => null,
@@ -657,6 +666,10 @@ class Approval_spk_direktur extends Admin_Controller
         ];
 
         $update_approve_spk = $this->db->update('kons_tr_spk_penawaran', $data_arr, ['id_spk_penawaran' => $id_spk_penawaran]);
+
+        if (!empty($data_arr)) {
+            log_perubahan('Appr SPK Direktur', 'Setujui', 'SPK disetujui Direktur', 'spk', $id_spk_penawaran, $log_lama);
+        }
 
         if ($this->db->trans_status() === false || empty($data_arr)) {
             $this->db->trans_rollback();

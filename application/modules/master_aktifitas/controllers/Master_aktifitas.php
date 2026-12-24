@@ -80,6 +80,12 @@ class Master_aktifitas extends Admin_Controller
                     </a>";
             }
 
+            $riwayat_btn = '';
+            $url = log_url_riwayat('kons_master_aktifitas', $row['id_aktifitas']);
+            if ($url !== '') {
+                $riwayat_btn = "<a href='" . html_escape($url) . "' class='btn-table-action-history' title='Lihat Riwayat'><i class='fa fa-history'></i> <span>Riwayat</span></a>";
+            }
+
             $datet_formatted = (!empty($row['datet']) && $row['datet'] != '0000-00-00') ? date('d M Y', strtotime($row['datet'])) : '-';
             $keterangan_text = !empty($row['keterangan']) ? nl2br(htmlspecialchars($row['keterangan'])) : '<span class="text-muted">-</span>';
 
@@ -95,6 +101,7 @@ class Master_aktifitas extends Admin_Controller
                 <div class='text-center'>
                     " . $edit_btn . "
                     " . $delete_btn . "
+                    " . $riwayat_btn . "
                 </div>
             ";
             $data[] = $nestedData;
@@ -218,6 +225,22 @@ class Master_aktifitas extends Admin_Controller
                         $terinput  = 0;
                         $tahapan   = 1;
                         $unique_id = sha1(time() . microtime());
+
+                        // Semua baris log disisipkan sebelum satu pun aktifitas ditulis.
+                        $logs = [];
+                        foreach (array_unique(array_filter($post['aktifitas_num'])) as $value) {
+                            $lama = log_snapshot('aktifitas', $value);
+                            $log = log_awal('Master Aktifitas', $lama ? 'Ubah' : 'Tambah', $lama ? 'Aktifitas diubah' : 'Aktifitas ditambahkan', 'kons_master_aktifitas', $value, $lama['nomor'] ?? null);
+                            if (!$log) {
+                                foreach ($logs as $batal) {
+                                    log_selesai($batal[0], null, null);
+                                }
+                                echo json_encode(['status' => 0, 'pesan' => 'Please try again later !']);
+                                return;
+                            }
+                            $logs[$value] = [$log, $lama];
+                        }
+
                         foreach ($post['aktifitas_num'] as $key => $value) {
                             $id_aktifitas     = $value;
                             $nm_aktifitas     = str_replace(['"', "'"], '', $post['nm_aktifitas'][$key]);
@@ -287,6 +310,10 @@ class Master_aktifitas extends Admin_Controller
                             }
 
                             $tahapan++;
+                        }
+
+                        foreach ($logs as $id_log => [$log, $lama]) {
+                            log_selesai($log, $lama, log_snapshot('aktifitas', $id_log));
                         }
 
                         // if ($terinput > 0) {
@@ -407,6 +434,21 @@ class Master_aktifitas extends Admin_Controller
                     // $this->form_validation->set_message('Check_aktifitas', '%s Nama Aktifitas Sudah ada !');
                     $terinput  = 0;
                     $tahapan   = 1;
+
+                    $logs = [];
+                    foreach (array_unique(array_filter($_POST['aktifitas_num'])) as $value) {
+                        $lama = log_snapshot('aktifitas_pakai', $value);
+                        $log = log_awal('Master Aktifitas', 'Ubah', 'Aktifitas diubah', 'kons_master_aktifitas', $value, $lama['nomor'] ?? null);
+                        if (!$log) {
+                            foreach ($logs as $batal) {
+                                log_selesai($batal[0], null, null);
+                            }
+                            echo json_encode(['status' => 0, 'pesan' => 'Terjadi kesalahan, coba lagi']);
+                            return;
+                        }
+                        $logs[$value] = [$log, $lama];
+                    }
+
                     foreach ($_POST['aktifitas_num'] as $key => $value) {
                         $id_aktifitas     = $value;
                         $nm_aktifitas     = $_POST['nm_aktifitas'][$key];
@@ -441,6 +483,10 @@ class Master_aktifitas extends Admin_Controller
                             }
                         }
                     }
+                    foreach ($logs as $id_log => [$log, $lama]) {
+                        log_selesai($log, $lama, log_snapshot('aktifitas_pakai', $id_log));
+                    }
+
                     // if ($terinput > 0) {
                     //     $pesan  = "Data Successfully Updated";
                     //     $params['redirect_page']     = "YES";
@@ -508,6 +554,13 @@ class Master_aktifitas extends Admin_Controller
             return;
         }
 
+        $lama = log_snapshot('aktifitas', $id_aktifitas);
+        $log = log_awal('Master Aktifitas', 'Hapus', 'Aktifitas dihapus', 'kons_master_aktifitas', $id_aktifitas, $lama['nomor'] ?? null);
+        if (!$log) {
+            echo $this->query_error('Terjadi kesalahan, coba lagi');
+            return;
+        }
+
         // Start database transaction for data safety and consistency
         $this->db->trans_begin();
 
@@ -525,9 +578,11 @@ class Master_aktifitas extends Admin_Controller
         // Check transaction status
         if ($this->db->trans_status() === FALSE) {
             $this->db->trans_rollback();
+            log_selesai($log, $lama, log_snapshot('aktifitas', $id_aktifitas));
             echo $this->query_error('Terjadi kesalahan, coba lagi');
         } else {
             $this->db->trans_commit();
+            log_selesai($log, $lama, log_snapshot('aktifitas', $id_aktifitas));
 
             // Record user activity log
             H_activity_record("Master Aktifitas > Delete Aktifitas > " . $nm_aktifitas->nm_aktifitas);
@@ -553,7 +608,8 @@ class Master_aktifitas extends Admin_Controller
         // print_r($post);
         // exit;
 
-        $this->db->trans_begin();
+        $log = null;
+        $id_log = $this->input->get('id_aktifitas');
         $msg = '';
         $valid = 1;
         if (!$this->input->is_ajax_request()) {
@@ -583,7 +639,15 @@ class Master_aktifitas extends Admin_Controller
                 if (count(array_unique($post['check_point'])) < count($post['check_point'])) {
                     $msg = 'Maaf, tidak boleh ada point yang sama !';
                 } else {
-                    $unique_id = sha1(time(microtime()));
+                    $unique_id = sha1(time() . microtime());
+                    // Log ditulis sebelum transaksi dibuka: tabelnya MyISAM.
+                    $lama = log_snapshot('aktifitas', $id_log);
+                    $log = log_awal('Master Aktifitas', 'Ubah', 'Check point diubah', 'kons_master_aktifitas', $id_log, $lama['nomor'] ?? null);
+                    if (!$log) {
+                        echo json_encode(['status' => 0, 'msg' => 'Please try again later', 'count_point' => 0, 'indexnya' => $this->input->get('index_parent')]);
+                        return;
+                    }
+                    $this->db->trans_begin();
                     $cek_id    = $this->db
                         ->select('id_aktifitas')
                         ->where('id_aktifitas', $this->input->get('id_aktifitas'))
@@ -591,66 +655,45 @@ class Master_aktifitas extends Admin_Controller
 
                     ## JIKA ID_AKTIFITAS SUDAH ADA ##
                     if ($cek_id->num_rows() > 0) {
-                        ## UPDATE AKTIFITAS
-                        $aktifitas = array(
-                            // 'id_paket'          => $this->input->get('id_paket'),
-                            'datet'             => date('Y-m-d'),
-                            'nm_aktifitas'      => $this->input->get('nm_aktifitas'),
-                            'harga_aktifitas'   => $this->input->get('hrg_aktifitas'),
-                            'bobot'             => $this->input->get('bobot'),
-                            'mandays'           => $this->input->get('mandays'),
+                        // Hanya check point yang ditulis; data aktifitas induk tidak disentuh.
+                        $terinput = 0;
+                        foreach ($post['check_point'] as $key => $value) {
+                            $nm_chk_point = $value;
+                            $id_chk_point = $post['id_chk_point'][$key];
+                            if (! empty($value)) {
+                                if (! empty($id_chk_point)) {
+                                    #%# UPDATE CHECK POINT #%#
+                                    $point = array(
+                                        // 'id_paket'      => $this->input->get('id_paket'),
+                                        'id_aktifitas'  => $this->input->get('id_aktifitas'),
+                                        'nm_chk_point'  => $nm_chk_point
+                                    );
+                                    $this->db
+                                        ->where('id_chk_point', $id_chk_point)
+                                        ->where('id_aktifitas', $this->input->get('id_aktifitas'))
+                                        ->update('kons_master_check_point', $point);
 
-                            'keterangan'        => '',
-                            'id_kompetensi'     => '0',
-                            'unique_id'         => $unique_id,
-                            'update_date'       => date('Y-m-d H:i:s'),
-                            'update_by'         => $this->session->userdata('usr_username')
-                        );
-                        //'tahapan'           => '',
-
-                        $terinput    = 0;
-                        $u_aktifitas = $this->db
-                            ->where('id_aktifitas', $this->input->get('id_aktifitas'))
-                            ->update('kons_master_aktifitas', $aktifitas);
-                        if ($u_aktifitas) {
-                            foreach ($post['check_point'] as $key => $value) {
-                                $nm_chk_point = $value;
-                                $id_chk_point = $post['id_chk_point'][$key];
-                                if (! empty($value)) {
-                                    if (! empty($id_chk_point)) {
-                                        #%# UPDATE CHECK POINT #%#
-                                        $point = array(
-                                            // 'id_paket'      => $this->input->get('id_paket'),
-                                            'id_aktifitas'  => $this->input->get('id_aktifitas'),
-                                            'nm_chk_point'  => $nm_chk_point
-                                        );
-                                        $this->db
-                                            ->where('id_chk_point', $id_chk_point)
-                                            ->where('id_aktifitas', $this->input->get('id_aktifitas'))
-                                            ->update('kons_master_check_point', $point);
-
-                                        #%# REMOVE ONE OR ALL ROW JIKA DIPILIH DELETE #%#
-                                        if (! empty($post['unik_id'])) {
-                                            $this->cpoint_delete_rest($this->input->get('id_aktifitas'), $post['unik_id']);
-                                        }
-                                        if (empty($post['unik_id'])) {
-                                            $this->cpoint_delete_all($this->input->get('id_aktifitas'));
-                                        }
-                                    } else {
-                                        #%# INSERT CHECK POINT #%#
-                                        $i_point = array(
-                                            // 'id_paket'      => $this->input->get('id_paket'),
-                                            'id_paket'      => '0',
-                                            'id_aktifitas'  => $this->input->get('id_aktifitas'),
-                                            'nm_chk_point'  => $nm_chk_point,
-                                            'unique_id'     => $unique_id . '-' . $key
-                                        );
-                                        $this->db->insert('kons_master_check_point', $i_point);
+                                    #%# REMOVE ONE OR ALL ROW JIKA DIPILIH DELETE #%#
+                                    if (! empty($post['unik_id'])) {
+                                        $this->cpoint_delete_rest($this->input->get('id_aktifitas'), $post['unik_id']);
                                     }
+                                    if (empty($post['unik_id'])) {
+                                        $this->cpoint_delete_all($this->input->get('id_aktifitas'));
+                                    }
+                                } else {
+                                    #%# INSERT CHECK POINT #%#
+                                    $i_point = array(
+                                        // 'id_paket'      => $this->input->get('id_paket'),
+                                        'id_paket'      => '0',
+                                        'id_aktifitas'  => $this->input->get('id_aktifitas'),
+                                        'nm_chk_point'  => $nm_chk_point,
+                                        'unique_id'     => $unique_id . '-' . $key
+                                    );
+                                    $this->db->insert('kons_master_check_point', $i_point);
                                 }
-
-                                $terinput++;
                             }
+
+                            $terinput++;
                         }
                     } else {
                         ## JIKA ID_AKTIFITAS BELUM ADA ##
@@ -665,7 +708,7 @@ class Master_aktifitas extends Admin_Controller
                                 'id_paket'          => '0',
                                 'datet'             => date('Y-m-d'),
                                 'nm_aktifitas'      => $this->input->get('nm_aktifitas'),
-                                'harga_aktifitas'   => $this->input->get('hrg_aktifitas'),
+                                'harga_aktifitas'   => str_replace(',', '', $this->input->get('hrg_aktifitas')),
                                 'bobot'             => $this->input->get('bobot'),
                                 'mandays'           => $this->input->get('mandays'),
                                 'tahapan'           => +1,
@@ -715,6 +758,10 @@ class Master_aktifitas extends Admin_Controller
                     }
                 }
 
+                if ($log) {
+                    log_selesai($log, $lama, log_snapshot('aktifitas', $id_log));
+                }
+
                 echo json_encode([
                     'status' => $valid,
                     'msg' => $msg,
@@ -758,11 +805,18 @@ class Master_aktifitas extends Admin_Controller
                 ->get('kons_master_check_point');
 
             if ($loop->num_rows() > 0) {
+                $lama = log_snapshot('aktifitas', $id_aktifitas);
+                $log = log_awal('Master Aktifitas', 'Ubah', 'Check point dihapus', 'kons_master_aktifitas', $id_aktifitas, $lama['nomor'] ?? null);
+                if (!$log) {
+                    echo $this->query_error('Terjadi kesalahan, coba lagi');
+                    return;
+                }
                 foreach ($loop->result() as $n) {
                     $hapus = $this->db
                         ->where('id_chk_point', $n->id_chk_point)
                         ->delete('kons_master_check_point');
                 }
+                log_selesai($log, $lama, log_snapshot('aktifitas', $id_aktifitas));
                 // $hapus_aktifitas = $this->db->where('id_aktifitas', $id_aktifitas)->delete('kons_master_aktifitas');
                 echo json_encode(array(
                     'status' => 1,
@@ -805,6 +859,15 @@ class Master_aktifitas extends Admin_Controller
     */
     function cpoint_delete_rest($id_aktifitas, $unik_id)
     {
+        $log = null;
+        if (log_panggilan_langsung('cpoint_delete_rest')) {
+            $lama = log_snapshot('aktifitas', $id_aktifitas);
+            $log = log_awal('Master Aktifitas', 'Ubah', 'Check point dihapus', 'kons_master_aktifitas', $id_aktifitas, $lama['nomor'] ?? null);
+            if (!$log) {
+                return FALSE;
+            }
+        }
+
         $loop = $this->db
             ->select('id_chk_point')
             ->where_not_in('unique_id', $unik_id)
@@ -819,6 +882,10 @@ class Master_aktifitas extends Admin_Controller
             }
         }
 
+        if ($log) {
+            log_selesai($log, $lama, log_snapshot('aktifitas', $id_aktifitas));
+        }
+
         return TRUE;
     }
 
@@ -829,6 +896,15 @@ class Master_aktifitas extends Admin_Controller
     */
     function cpoint_delete_all($id_aktifitas)
     {
+        $log = null;
+        if (log_panggilan_langsung('cpoint_delete_all')) {
+            $lama = log_snapshot('aktifitas', $id_aktifitas);
+            $log = log_awal('Master Aktifitas', 'Ubah', 'Check point dihapus', 'kons_master_aktifitas', $id_aktifitas, $lama['nomor'] ?? null);
+            if (!$log) {
+                return FALSE;
+            }
+        }
+
         $loop = $this->db
             ->select('id_chk_point')
             ->where('id_aktifitas', $id_aktifitas)
@@ -840,6 +916,10 @@ class Master_aktifitas extends Admin_Controller
                     ->where('id_chk_point', $n->id_chk_point)
                     ->delete('kons_master_check_point');
             }
+        }
+
+        if ($log) {
+            log_selesai($log, $lama, log_snapshot('aktifitas', $id_aktifitas));
         }
 
         return TRUE;
@@ -856,6 +936,13 @@ class Master_aktifitas extends Admin_Controller
                 'status' => 0,
                 'msg' => 'Data tidak ditemukan atau sudah dihapus!'
             ]);
+            return;
+        }
+
+        $lama = log_snapshot('aktifitas', $id);
+        $log = log_awal('Master Aktifitas', 'Hapus', 'Aktifitas dihapus', 'kons_master_aktifitas', $id, $lama['nomor'] ?? null);
+        if (!$log) {
+            echo json_encode(['status' => 0, 'msg' => 'Maaf, data gagal dihapus!']);
             return;
         }
 
@@ -882,6 +969,8 @@ class Master_aktifitas extends Admin_Controller
             $msg = 'Data berhasil dihapus!';
             $valid = 1;
         }
+
+        log_selesai($log, $lama, log_snapshot('aktifitas', $id));
 
         echo json_encode([
             'status' => $valid,

@@ -59,6 +59,11 @@
 				<a class="text-red" href="javascript:void(0)" title="Delete" onclick="delete_data('<?=$record->id_permission?>')"><i class="fa fa-trash"></i>
 				</a>
 			<?php endif; ?>
+
+			<?php $url_riwayat = log_url_riwayat('permissions', $record->id_permission); if($url_riwayat !== '') : ?>
+				<a class="text-muted" href="<?= html_escape($url_riwayat) ?>" title="Riwayat" aria-label="Riwayat"><i class="fa fa-history"></i>
+				</a>
+			<?php endif; ?>
 			</td>
 		</tr>
 		<?php } }  ?>

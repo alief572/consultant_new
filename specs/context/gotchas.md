@@ -122,4 +122,13 @@ gives the age. Past roughly a dozen entries, or a month, it is worth a pass.
 
 ## Entries
 
-_Empty. Append below._
+## Submenu Settings tidak tampil untuk non-admin
+
+- **type:** trap
+- **date:** 2026-12-23
+- **issue:** 1
+
+Menu di bawah Settings tidak muncul untuk non-admin meskipun izinnya sudah diberikan. Activity Log dipasang di level utama karena ini.
+
+**Why:** `application/libraries/Menu_generator.php` memeriksa `permission_id` milik induk (`$rw`), bukan submenu, dan induk Settings bernilai 0.
+**How to apply:** menu yang harus terlihat oleh non-admin jangan ditaruh di bawah induk dengan `permission_id` 0.

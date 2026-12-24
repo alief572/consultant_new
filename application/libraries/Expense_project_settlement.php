@@ -316,6 +316,7 @@ class Expense_project_settlement
     {
         return $this->transaction(function () use ($id, $actor) {
             $header = $this->header($id, true);
+            $log_lama = log_snapshot('expense', $id);
             if (!$this->isNew($header)) {
                 throw new RuntimeException('Laporan menggunakan flow lama.');
             }
@@ -393,6 +394,7 @@ class Expense_project_settlement
             }
             $this->write(self::HEADER, ['sts' => '1', 'sts_req' => null, 'reject_reason' => '',
                 'approved_by' => $actor, 'approved_date' => date('Y-m-d H:i:s')], ['id' => $id]);
+            log_perubahan('Appr Expense Report', 'Setujui', 'Expense report disetujui', 'expense', $id, $log_lama);
         });
     }
 
@@ -400,8 +402,10 @@ class Expense_project_settlement
     {
         return $this->transaction(function () use ($id, $actor, $allowManage) {
             $header = $this->header($id, true);
+            $log_lama = log_snapshot('expense', $id);
             $this->assertEditable($header, $actor, $allowManage);
             $this->write(self::HEADER, ['sts_req' => '1', 'reject_reason' => ''], ['id' => $id]);
+            log_perubahan('Expense Report Project', 'Ajukan', 'Diajukan untuk approval', 'expense', $id, $log_lama);
         });
     }
 
@@ -409,11 +413,13 @@ class Expense_project_settlement
     {
         return $this->transaction(function () use ($id, $actor, $reason) {
             $header = $this->header($id, true);
+            $log_lama = log_snapshot('expense', $id);
             if (!$this->isNew($header) || (string) $header['sts'] === '1' || (string) $header['sts_req'] !== '1' || trim($reason) === '') {
                 throw new RuntimeException('Laporan tidak dapat ditolak atau alasan belum diisi.');
             }
             $this->write(self::HEADER, ['sts' => null, 'sts_req' => null, 'reject_reason' => $reason,
                 'rejected_by' => $actor, 'rejected_date' => date('Y-m-d H:i:s')], ['id' => $id]);
+            log_perubahan('Appr Expense Report', 'Tolak', 'Expense report ditolak', 'expense', $id, $log_lama);
         });
     }
 
@@ -609,6 +615,7 @@ class Expense_project_settlement
     {
         return $this->transaction(function () use ($id, $actor, $bankId, $date, $amount, $file, $allowAdmin) {
             $header = $this->header($id, true);
+            $log_lama = log_snapshot('expense', $id);
             $return = $this->one(self::RETURNS, ['expense_id' => $id], true);
             if (!$this->isNew($header) || (!$allowAdmin && (string) $header['created_by'] !== (string) $actor) || $return['status'] !== 'waiting_return') {
                 throw new RuntimeException('Pengembalian tidak dapat diajukan.');
@@ -629,6 +636,7 @@ class Expense_project_settlement
                 'transfer_date' => $date, 'submitted_at' => date('Y-m-d H:i:s'), 'rejection_reason' => null], ['expense_id' => $id]);
             $this->write(self::HISTORY, ['expense_id' => $id, 'action' => 'submit', 'actor' => $actor,
                 'created_at' => date('Y-m-d H:i:s'), 'bank_id' => $bankId, 'transfer_date' => $date, 'file_path' => $file]);
+            log_perubahan('Pengembalian Kasbon', 'Ajukan', 'Bukti pengembalian dikirim', 'expense', $id, $log_lama);
         });
     }
 
@@ -636,6 +644,7 @@ class Expense_project_settlement
     {
         return $this->transaction(function () use ($id, $actor, $approve, $note, $checks, $allowAdmin) {
             $header = $this->header($id, true);
+            $log_lama = log_snapshot('expense', $id);
             $return = $this->one(self::RETURNS, ['expense_id' => $id], true);
             if (!$this->isNew($header) || (!$allowAdmin && (string) $header['created_by'] === (string) $actor)) {
                 throw new RuntimeException('Tidak boleh memverifikasi laporan sendiri.');
@@ -668,6 +677,7 @@ class Expense_project_settlement
             }
             $this->write(self::HISTORY, ['expense_id' => $id, 'action' => $approve ? 'verify' : 'reject',
                 'actor' => $actor, 'created_at' => date('Y-m-d H:i:s'), 'note' => $note]);
+            log_perubahan('Pengembalian Kasbon', $approve ? 'Setujui' : 'Tolak', $approve ? 'Pengembalian terverifikasi' : 'Bukti pengembalian ditolak', 'expense', $id, $log_lama);
         });
     }
 }

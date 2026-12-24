@@ -105,7 +105,13 @@ class Master_tenaga_ahli_model extends BF_Model
                 $del_btn = '<button type="button" class="btn-table-action-delete del_biaya" data-id="' . $item->id . '" title="Hapus Data"><i class="fa fa-trash-o"></i> <span>Hapus</span></button>';
             }
 
-            $option = '<div class="text-center" style="display: inline-flex; gap: 4px;">' . $view_btn . $edit_btn . $del_btn . '</div>';
+            $riwayat = '';
+            $url = log_url_riwayat('kons_master_tenaga_ahli', $item->id);
+            if ($url !== '') {
+                $riwayat = '<a href="' . html_escape($url) . '" class="btn-table-action-history" title="Lihat Riwayat"><i class="fa fa-history"></i> <span>Riwayat</span></a>';
+            }
+
+            $option = '<div class="text-center" style="display: inline-flex; gap: 4px;">' . $view_btn . $edit_btn . $del_btn . $riwayat . '</div>';
 
             $coa = '<span class="text-muted">-</span>';
             if (!empty($item->no_coa)) {

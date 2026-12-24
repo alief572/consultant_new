@@ -208,7 +208,8 @@ class Master_customer extends Admin_Controller
 					'pesan'			=> 'Customer Name Already Exists. Please input different customer name ...'
 				);
 			} else {
-				$this->db->trans_start();
+				$this->db->trans_begin();
+				$lama = empty($data['id_customer']) ? null : log_snapshot('customer', $kodeCust);
 				if (empty($data['id_customer'])) {
 					$this->db->insert('customer', $ArrCust);
 				} else {
@@ -239,6 +240,7 @@ class Master_customer extends Admin_Controller
 
 				//Cutsomer
 				if (!empty($ArrDelIDKey)) {
+					$this->db->where('id_customer', $kodeCust);
 					$this->db->where_not_in('id', $ArrDelIDKey);
 					$this->db->update('customer_address_invoice', array('deleted_by' => $this->id_user, 'deleted_date' => $this->datetime));
 				}
@@ -250,9 +252,11 @@ class Master_customer extends Admin_Controller
 				}
 
 
-				$this->db->trans_complete();
+				$tercatat = empty($data['id_customer'])
+					? log_perubahan('Master Customer', 'Tambah', 'Customer ditambahkan', 'customer', $kodeCust)
+					: ($lama && log_perubahan('Master Customer', 'Ubah', 'Customer diubah', 'customer', $kodeCust, $lama));
 
-				if ($this->db->trans_status() === FALSE) {
+				if (!$tercatat || $this->db->trans_status() === FALSE) {
 					$this->db->trans_rollback();
 					$Arr_Kembali	= array(
 						'pesan'		=> 'Process data failed. Please try again later ...',
@@ -330,9 +334,12 @@ class Master_customer extends Admin_Controller
 		];
 
 		$this->db->trans_begin();
+		$lama = log_snapshot('customer', $id);
 		$this->db->where('id_customer', $id)->update("customer", $data);
 
-		if ($this->db->trans_status() === FALSE) {
+		$tercatat = $lama && log_perubahan('Master Customer', 'Hapus', 'Customer dihapus', 'customer', $id, $lama);
+
+		if (!$tercatat || $this->db->trans_status() === FALSE) {
 			$this->db->trans_rollback();
 			$status	= array(
 				'pesan'		=> 'Failed process data!',

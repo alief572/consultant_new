@@ -310,6 +310,7 @@ class Approval_kasbon_project extends Admin_Controller
             }
 
             $option = '<a href="' . base_url('approval_kasbon_project/approval_kasbon/' . urlencode(str_replace('/', '|', $item->id))) . '" class="btn btn-sm btn-primary" title="Approval Kasbon"><i class="fa fa-arrow-up"></i></a>';
+            $option .= log_tombol_riwayat('kons_tr_kasbon_project_header', $item->id);
 
             $this->db->select('a.*');
             $this->db->from('kons_tr_kasbon_project_header a');
@@ -1242,14 +1243,20 @@ class Approval_kasbon_project extends Admin_Controller
         // 2. Mulai Transaksi
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('kasbon', $id_kasbon);
+
         try {
             $data_update = [
                 'sts'           => 2,
                 'reject_reason' => $reject_reason,
                 'rejected_by'   => $this->auth->user_id(),
-                'rejected_date' => date('Y-m-d H:i:s'),
-                'updated_at'    => date('Y-m-d H:i:s')
+                'rejected_date' => date('Y-m-d H:i:s')
             ];
+
+            // Kolom ini tidak ada di semua database; mengisinya membuat update gagal diam-diam.
+            if ($this->db->field_exists('updated_at', 'kons_tr_req_kasbon_project')) {
+                $data_update['updated_at'] = date('Y-m-d H:i:s');
+            }
 
             // Jalankan update
             $this->db->update('kons_tr_req_kasbon_project', $data_update, [
@@ -1272,6 +1279,10 @@ class Approval_kasbon_project extends Admin_Controller
             // if ($this->db->affected_rows() == 0) {
             //     throw new Exception("Data tidak ditemukan atau sudah diproses sebelumnya.");
             // }
+
+            if (!log_perubahan('Appr Pengajuan', 'Tolak', 'Pengajuan ditolak', 'kasbon', $id_kasbon, $log_lama) || $this->db->trans_status() === false) {
+                throw new Exception('Gagal menolak pengajuan, silakan coba lagi!');
+            }
 
             $this->db->trans_commit();
             $valid = 1;
@@ -1320,6 +1331,8 @@ class Approval_kasbon_project extends Admin_Controller
         $nm_user = (!empty($get_user)) ? $get_user->nm_lengkap : '';
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('kasbon', $id_kasbon);
 
         // 1. Masuk antrian checker; data Sendigs Finance dibuat saat Appr Finance (request_payment/save_approval_checker)
         $arr_insert_req_payment = [
@@ -1387,6 +1400,8 @@ class Approval_kasbon_project extends Admin_Controller
         $this->db->update('kons_tr_kasbon_project_lab', ['sts' => 1], ['id_header' => $id_kasbon]);
         $this->db->update('kons_tr_kasbon_project_subcont_tenaga_ahli', ['sts' => 1], ['id_header' => $id_kasbon]);
         $this->db->update('kons_tr_kasbon_project_subcont_perusahaan', ['sts' => 1], ['id_header' => $id_kasbon]);
+
+        log_perubahan('Appr Pengajuan', 'Setujui', 'Pengajuan disetujui dan masuk antrian pembayaran', 'kasbon', $id_kasbon, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();

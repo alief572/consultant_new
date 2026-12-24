@@ -116,7 +116,7 @@ class Customer_model extends BF_Model
               $delete = '<button type="button" class="btn btn-danger btn-sm delete" title="Delete" data-id="' . $record->id_customer . '"><i class="fa fa-trash"></i></button>';
           }
 
-          $buttons = $detail . ' ' . $edit . ' ' . $delete;
+          $buttons = $detail . ' ' . $edit . ' ' . $delete . log_tombol_riwayat('customer', $record->id_customer);
 
           $hasil[] = [
               'no' => $no,

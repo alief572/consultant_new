@@ -127,6 +127,8 @@ class Request_payment extends Admin_Controller
 					'total_pph' => str_replace(',', '', $this->input->post('nilai_pph_' . $val)),
 					'link_doc' => $filenames
 				);
+				$jenis_log = log_jenis_dokumen($no_doc);
+				$log_lama = log_snapshot($jenis_log, $no_doc);
 				$idreq = $this->All_model->dataSave('request_payment', $data);
 				if ($tipe == 'kasbon') {
 					$this->All_model->dataUpdate('kons_tr_kasbon_project_header', array('sts_req_payment' => 1), array('id' => $no_doc));
@@ -134,6 +136,7 @@ class Request_payment extends Admin_Controller
 				if ($tipe == 'expense') {
 					$this->db->update('kons_tr_expense_report_project_header', array('sts_req_payment' => 1), array('id' => $no_doc));
 				}
+				log_perubahan('Request Payment', 'Ajukan', 'Pembayaran diajukan', $jenis_log, $no_doc, $log_lama);
 			}
 		}
 		if ($this->db->trans_status() === FALSE) {
@@ -513,6 +516,9 @@ class Request_payment extends Admin_Controller
 
 		$this->db->trans_begin();
 
+		$jenis_log = log_jenis_dokumen($id);
+		$log_lama = log_snapshot($jenis_log, $id);
+
 		if (($header)) {
 			$header['id'] = $Id;
 			$header['approved_by'] = $this->auth->user_name();
@@ -567,6 +573,8 @@ class Request_payment extends Admin_Controller
 			}
 		}
 
+		log_perubahan('Request Payment', 'Setujui', 'Pembayaran disetujui Direktur', $jenis_log, $id, $log_lama);
+
 		if ($this->db->trans_status() === FALSE) {
 			$this->db->trans_rollback();
 			$result = false;
@@ -586,6 +594,9 @@ class Request_payment extends Admin_Controller
 		$post = $this->input->post();
 
 		$this->db->trans_begin();
+
+		$jenis_log = log_jenis_dokumen($post['id']);
+		$log_lama = log_snapshot($jenis_log, $post['id']);
 
 		$this->db->update('request_payment', [
 			'app_checker' => 1,
@@ -608,6 +619,14 @@ class Request_payment extends Admin_Controller
 		if ($tipe == "expense") {
 			$this->db->update('tr_expense', ['sts_reject' => 0, 'sts_reject_manage' => 0], ['no_doc' => $post['id']]);
 			$this->db->update('tr_expense_detail', ['req_payment' => 1], ['id' => $post['id']]);
+
+			// Dicatat sebelum menulis ke Sendigs, supaya kegagalan log tidak meninggalkan data di sana.
+			log_perubahan('Request Payment', 'Setujui', 'Pembayaran disetujui Finance', $jenis_log, $post['id'], $log_lama);
+			if ($this->db->trans_status() === FALSE) {
+				$this->db->trans_rollback();
+				echo json_encode(array('save' => false));
+				return;
+			}
 
 			$check_expense_sendigs = $this->otherdb->query("SELECT * FROM tr_expense WHERE no_doc = '" . $post['id'] . "' OR no_expense_consultant = '" . $post['id'] . "'")->num_rows();
 			if ($check_expense_sendigs == 0) {
@@ -727,6 +746,14 @@ class Request_payment extends Admin_Controller
 		}
 		if ($tipe == "kasbon") {
 			$this->db->update('kons_tr_kasbon_project_header a', array('sts_reject' => null, 'sts_reject_manage' => null, 'reject_reason' => null), array('id' => $post['id']));
+
+			// Dicatat sebelum menulis ke Sendigs, supaya kegagalan log tidak meninggalkan data di sana.
+			log_perubahan('Request Payment', 'Setujui', 'Pembayaran disetujui Finance', $jenis_log, $post['id'], $log_lama);
+			if ($this->db->trans_status() === FALSE) {
+				$this->db->trans_rollback();
+				echo json_encode(array('save' => false));
+				return;
+			}
 
 			$get_header_kasbon = $this->db->get_where('kons_tr_kasbon_project_header', ['id' => $post['id']])->row();
 
@@ -891,6 +918,7 @@ class Request_payment extends Admin_Controller
 		$nama			= $this->input->post("nama");
 		$ids			= $this->input->post("ids");
 		$this->db->trans_begin();
+		$log_lama = array();
 		$jenis_jurnal = 'BUK030';
 		$payment_date = date("Y-m-d");
 		$det_Jurnaltes1 = array();
@@ -933,6 +961,7 @@ class Request_payment extends Admin_Controller
 						'pay_on' => date("Y-m-d h:i:s")
 					);
 
+					$log_lama[$no_doc[$keys]] = $log_lama[$no_doc[$keys]] ?? log_snapshot(log_jenis_dokumen($no_doc[$keys]), $no_doc[$keys]);
 					$this->All_model->dataUpdate('payment_approve', $data, array('id' => $val));
 
 					if ($tipe[$keys] == 'transportasi') {
@@ -1187,7 +1216,14 @@ class Request_payment extends Admin_Controller
 			}
 
 			// print_r($det_Jurnaltes1);
-			$this->db->insert_batch('jurnal', $det_Jurnaltes1);
+			foreach ($log_lama as $dokumen => $lama) {
+				log_perubahan('Request Payment', 'Bayar', 'Pembayaran dicatat', log_jenis_dokumen($dokumen), $dokumen, $lama);
+			}
+
+			// Tabel jurnal memakai MyISAM dan tidak ikut rollback, jadi ditulis setelah log berhasil.
+			if ($this->db->trans_status() !== FALSE) {
+				$this->db->insert_batch('jurnal', $det_Jurnaltes1);
+			}
 		}
 
 		if ($this->db->trans_status() === FALSE) {
@@ -1256,6 +1292,23 @@ class Request_payment extends Admin_Controller
 		$data_session	= $this->session->userdata;
 
 		$this->db->trans_begin();
+		$log_jurnal = array();
+		$baru = array('no_perkiraan' => $no_perkiraan, 'keterangan' => $keterangan, 'debet' => $debet, 'kredit' => $kredit);
+		for ($i = 0; $i < count($id); $i++) {
+			$jurnal_lama = $this->db->get_where('jurnal', array('id' => $id[$i]))->row_array() ?: array();
+			foreach ($baru as $kolom => $isi) {
+				$log_jurnal['Baris ' . ($i + 1) . ': ' . $kolom] = array('old' => $jurnal_lama[$kolom] ?? null, 'new' => $isi[$i]);
+			}
+		}
+		$nomor_lama = $jurnal_lama['nomor'] ?? $no_reff;
+		write_log('Payment Jurnal', 'Ubah', 'Jurnal pembayaran diposting', array('new' => array('nomor_jv' => $Nomor_JV, 'total' => array_sum($debet)), 'detail_changes' => $log_jurnal), 'jurnal', $nomor_lama, $nomor_lama);
+		// Semua tabel jurnal memakai MyISAM dan tidak ikut rollback, jadi berhenti di sini bila log gagal.
+		if ($this->db->trans_status() === FALSE) {
+			$this->db->trans_rollback();
+			echo json_encode(array('save' => FALSE));
+			return;
+		}
+
 		for ($i = 0; $i < count($id); $i++) {
 			$dataheader =  array(
 				'stspos' => "1",
@@ -1353,6 +1406,9 @@ class Request_payment extends Admin_Controller
 
 		$this->db->trans_begin();
 
+		$jenis_log = log_jenis_dokumen($post['id']);
+		$log_lama = log_snapshot($jenis_log, $post['id']);
+
 		$get_req_payment = $this->db->get_where('request_payment', ['no_doc' => $post['id']])->row_array();
 		if ($post['tingkat_approval'] == '1') {
 			if ($get_req_payment['tipe'] == 'kasbon') {
@@ -1400,6 +1456,8 @@ class Request_payment extends Admin_Controller
 
 		$this->db->delete('request_payment', ['id' => $get_req_payment['id']]);
 
+		log_perubahan('Request Payment', 'Tolak', $post['tingkat_approval'] == '1' ? 'Pembayaran ditolak Finance' : 'Pembayaran ditolak Direktur', $jenis_log, $post['id'], $log_lama);
+
 		if ($this->db->trans_status() == FALSE) {
 			$this->db->trans_rollback();
 			$valid = 0;
@@ -1419,7 +1477,11 @@ class Request_payment extends Admin_Controller
 
 		$this->db->trans_begin();
 
+		$log_lama = log_snapshot('pengembalian', $id);
+
 		$this->db->update('tr_pengembalian_expense', ['status' => 1, 'app_by' => $this->auth->user_id(), 'app_date' => date('Y-m-d H:i:s')], ['id' => $id]);
+
+		log_perubahan('Approval Pengembalian Expense', 'Setujui', 'Pengembalian expense disetujui', 'pengembalian', $id, $log_lama);
 
 		if ($this->db->trans_status() === false) {
 			$this->db->trans_rollback();
@@ -1440,7 +1502,11 @@ class Request_payment extends Admin_Controller
 
 		$this->db->trans_begin();
 
+		$log_lama = log_snapshot('pengembalian', $id);
+
 		$this->db->update('tr_pengembalian_expense', ['status' => 2, 'reject_by' => $this->auth->user_id(), 'reject_date' => date('Y-m-d H:i:s')], ['id' => $id]);
+
+		log_perubahan('Approval Pengembalian Expense', 'Tolak', 'Pengembalian expense ditolak', 'pengembalian', $id, $log_lama);
 
 		if ($this->db->trans_status() === false) {
 			$this->db->trans_rollback();

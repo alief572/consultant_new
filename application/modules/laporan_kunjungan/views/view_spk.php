@@ -91,6 +91,12 @@
                         <button type="button" class="btn btn-xs btn-info btn-detail-visit" data-id="<?= $visit->id ?>" title="Detail">
                             <i class="fa fa-eye"></i> Detail
                         </button>
+                        <?php $riwayat = log_url_riwayat('visit_report_headers', $visit->id); ?>
+                        <?php if ($riwayat !== ''): ?>
+                            <a href="<?= html_escape($riwayat) ?>" class="btn btn-xs btn-default" title="Riwayat" aria-label="Riwayat <?= html_escape($visit->report_id) ?>">
+                                <i class="fa fa-history"></i> Riwayat
+                            </a>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php endforeach; ?>

@@ -169,14 +169,14 @@ class Project_budgeting extends Admin_Controller
     {
         $has_budgeting = !empty($item->id_spk_budgeting);
         if (!$has_budgeting) {
-            return '<a href="' . base_url('project_budgeting/add/' . urlencode(str_replace('/', '|', $item->id_spk_penawaran))) . '" class="btn btn-sm " style="background-color: #E100A5; color: white;"><i class="fa fa-arrow-up"></i></a>';
+            return '<a href="' . base_url('project_budgeting/add/' . urlencode(str_replace('/', '|', $item->id_spk_penawaran))) . '" class="btn btn-sm " style="background-color: #E100A5; color: white;"><i class="fa fa-arrow-up"></i></a>' . log_tombol_riwayat('kons_tr_spk_budgeting', $item->id_spk_penawaran);
         } else {
 
             $view_btn = '<a href="' . base_url('project_budgeting/view_budget/' . urlencode(str_replace('/', '|', $item->id_spk_budgeting))) . '" class="btn btn-sm btn-info"><i class="fa fa-eye"></i></a>';
 
             $history_btn = '<button type="button" class="btn btn-sm btn-info btn_history" data-id_spk_budgeting="' . $item->id_spk_budgeting . '"><i class="fa fa-history"></i></button>';
 
-            return $view_btn . ' ' . $history_btn;
+            return $view_btn . ' ' . $history_btn . log_tombol_riwayat('kons_tr_spk_budgeting', $item->id_spk_penawaran);
         }
     }
 
@@ -356,6 +356,8 @@ class Project_budgeting extends Admin_Controller
         $post = $this->input->post();
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('budgeting', $post['id_spk_penawaran']);
 
         $this->db->select('a.*');
         $this->db->from('kons_tr_spk_penawaran a');
@@ -638,6 +640,8 @@ class Project_budgeting extends Admin_Controller
             }
         }
 
+        log_perubahan('Project Budgeting', $log_lama ? 'Ubah' : 'Tambah', $log_lama ? 'Project budgeting disimpan ulang' : 'Project budgeting disimpan', 'budgeting', $post['id_spk_penawaran'], $log_lama);
+
         if ($this->db->trans_status() ===  false) {
             $this->db->trans_rollback();
             $valid = 0;
@@ -688,9 +692,13 @@ class Project_budgeting extends Admin_Controller
 
             $this->db->trans_begin();
 
+            $log_lama = log_snapshot('budgeting', $get_spk_budgeting->id_spk_penawaran);
+
             foreach ($detail_tables as $table) {
                 $this->db->delete($table, ['id_spk_budgeting' => $id]);
             }
+
+            log_perubahan('Project Budgeting', 'Hapus', 'Project budgeting dihapus', 'budgeting', $get_spk_budgeting->id_spk_penawaran, $log_lama);
 
             if ($this->db->trans_status() === false) {
                 throw new Exception('Maaf, proses hapus Project Budgeting gagal !');

@@ -90,8 +90,11 @@ class Master_subcont_perusahaan extends Admin_Controller
                 'input_by' => $this->auth->user_id(),
                 'input_date' => date('Y-m-d H:i:s')
             ]);
+            $id = $this->db->insert_id();
 
-            if ($this->db->trans_status() === false) {
+            $tercatat = write_log('Subcont Perusahaan', 'Tambah', 'Subcont perusahaan ditambahkan', ['new' => ['nm_biaya' => $post['nm_biaya'], 'no_coa' => $post['coa'], 'nm_coa' => $nm_coa]], 'kons_master_subcont_perusahaan', $id, $post['nm_biaya']);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
 
                 $valid = 0;
@@ -106,18 +109,22 @@ class Master_subcont_perusahaan extends Admin_Controller
             $get_coa = $this->gl->get_where('coa_master', ['no_perkiraan' => $post['coa']])->row();
 
             $nm_coa = (!empty($get_coa)) ? $get_coa->nama : '';
+            $lama = $this->db->get_where('kons_master_subcont_perusahaan', ['id' => $post['id']])->row_array();
+
             $this->db->update('kons_master_subcont_perusahaan', [
                 'nm_biaya' => $post['nm_biaya'],
                 'tipe_biaya' => 1,
                 'no_coa' => $post['coa'],
                 'nm_coa' => $nm_coa,
-                'input_by' => $this->auth->user_id(),
-                'input_date' => date('Y-m-d H:i:s')
+                'updated_by' => $this->auth->user_id(),
+                'updated_date' => date('Y-m-d H:i:s')
             ], [
                 'id' => $post['id']
             ]);
 
-            if ($this->db->trans_status() === false) {
+            $tercatat = $lama && write_log('Subcont Perusahaan', 'Ubah', 'Subcont perusahaan diubah', ['old' => $lama, 'new' => ['nm_biaya' => $post['nm_biaya'], 'no_coa' => $post['coa'], 'nm_coa' => $nm_coa]], 'kons_master_subcont_perusahaan', $post['id'], $post['nm_biaya']);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
 
                 $valid = 0;
@@ -142,9 +149,14 @@ class Master_subcont_perusahaan extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $lama = $this->db->get_where('kons_master_subcont_perusahaan', ['id' => $id])->row_array();
+
         $this->db->update('kons_master_subcont_perusahaan', ['deleted_by' => $this->auth->user_id(), 'deleted_date' => date('Y-m-d H:i:s')], ['id' => $id]);
 
-        if ($this->db->trans_status() === false) {
+        // tipe_biaya selalu 1 dan tidak ada di layar, jadi tidak ikut dicatat.
+        $tercatat = $lama && write_log('Subcont Perusahaan', 'Hapus', 'Subcont perusahaan dihapus', ['old' => array_diff_key($lama, ['tipe_biaya' => ''])], 'kons_master_subcont_perusahaan', $id, $lama['nm_biaya']);
+
+        if (!$tercatat || $this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
             $valid = 0;
@@ -210,7 +222,13 @@ class Master_subcont_perusahaan extends Admin_Controller
                 $del_btn = '<button type="button" class="btn-table-action-delete del_biaya" data-id="' . $item->id . '" title="Hapus Data"><i class="fa fa-trash-o"></i> <span>Hapus</span></button>';
             }
 
-            $option = '<div class="text-center" style="display: inline-flex; gap: 4px;">' . $view_btn . $edit_btn . $del_btn . '</div>';
+            $riwayat = '';
+            $url = log_url_riwayat('kons_master_subcont_perusahaan', $item->id);
+            if ($url !== '') {
+                $riwayat = '<a href="' . html_escape($url) . '" class="btn-table-action-history" title="Lihat Riwayat"><i class="fa fa-history"></i> <span>Riwayat</span></a>';
+            }
+
+            $option = '<div class="text-center" style="display: inline-flex; gap: 4px;">' . $view_btn . $edit_btn . $del_btn . $riwayat . '</div>';
 
             $coa = '<span class="text-muted">-</span>';
             if (!empty($item->no_coa)) {

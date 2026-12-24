@@ -136,6 +136,23 @@ $ENABLE_DELETE  = has_permission('Master_Aktifitas.Delete');
         transform: translateY(0);
     }
 
+    .btn-table-action-history {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #1e293b !important;
+        background: #ffffff;
+        border: 1px solid #7b8a9c;
+        border-radius: 6px;
+        text-decoration: none !important;
+    }
+    .btn-table-action-history:hover {
+        background: #eef3f7;
+    }
+
     .btn-table-action-delete {
         display: inline-flex;
         align-items: center;

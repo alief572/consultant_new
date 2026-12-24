@@ -71,19 +71,25 @@ class Master_biaya extends Admin_Controller
 
         $nm_coa = (isset($get_coa) && !empty($get_coa)) ? $get_coa->nama : '';
 
+        $data = [
+            'nm_biaya' => $post['nm_biaya'],
+            'tipe_biaya' => $post['tipe_biaya'],
+            'no_coa' => $post['coa'],
+            'nm_coa' => $nm_coa
+        ];
+
         $this->db->trans_begin();
 
         if ($post['id'] == '') {
-            $this->db->insert('kons_master_biaya', [
-                'nm_biaya' => $post['nm_biaya'],
-                'tipe_biaya' => $post['tipe_biaya'],
-                'no_coa' => $post['coa'],
-                'nm_coa' => $nm_coa,
+            $this->db->insert('kons_master_biaya', $data + [
                 'input_by' => $this->auth->user_id(),
                 'input_date' => date('Y-m-d H:i:s')
             ]);
+            $id = $this->db->insert_id();
 
-            if ($this->db->trans_status() === false) {
+            $tercatat = write_log('Master Biaya', 'Tambah', 'Biaya ditambahkan', ['new' => $data], 'kons_master_biaya', $id, $data['nm_biaya']);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
 
                 $valid = 0;
@@ -95,18 +101,18 @@ class Master_biaya extends Admin_Controller
                 $pesan = 'Data biaya berhasil disimpan.';
             }
         } else {
-            $this->db->update('kons_master_biaya', [
-                'nm_biaya' => $post['nm_biaya'],
-                'tipe_biaya' => $post['tipe_biaya'],
-                'no_coa' => $post['coa'],
-                'nm_coa' => $nm_coa,
-                'input_by' => $this->auth->user_id(),
-                'input_date' => date('Y-m-d H:i:s')
+            $lama = $this->db->get_where('kons_master_biaya', ['id' => $post['id']])->row_array();
+
+            $this->db->update('kons_master_biaya', $data + [
+                'updated_by' => $this->auth->user_id(),
+                'updated_date' => date('Y-m-d H:i:s')
             ], [
                 'id' => $post['id']
             ]);
 
-            if ($this->db->trans_status() === false) {
+            $tercatat = $lama && write_log('Master Biaya', 'Ubah', 'Biaya diubah', ['old' => $lama, 'new' => $data], 'kons_master_biaya', $post['id'], $data['nm_biaya']);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
 
                 $valid = 0;
@@ -136,9 +142,13 @@ class Master_biaya extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $lama = $this->db->get_where('kons_master_biaya', ['id' => $id])->row_array();
+
         $this->db->update('kons_master_biaya', ['deleted_by' => $this->auth->user_id(), 'deleted_date' => date('Y-m-d H:i:s')], ['id' => $id]);
 
-        if ($this->db->trans_status() === false) {
+        $tercatat = $lama && write_log('Master Biaya', 'Hapus', 'Biaya dihapus', ['old' => $lama], 'kons_master_biaya', $id, $lama['nm_biaya']);
+
+        if (!$tercatat || $this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
             $valid = 0;

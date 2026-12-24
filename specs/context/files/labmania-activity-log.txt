@@ -1,0 +1,7 @@
+Stub: referensi Activity Log Labmania.
+Dokumen dan kode berada di repo terpisah, C:\xampp\htdocs\labmania, dan tidak disalin ke sini.
+- specs/docs/fr-nfr-activity-log.md (draf 2b, 05-11-2026)
+- ci3/application/helpers/log_helper.php
+- ci3/application/modules/activity_log_labmania/
+- app/Support/Audit.php (versi Laravel)
+Dibaca 23-12-2026. Dikutip oleh docs/fr-nfr-activity-log.md.

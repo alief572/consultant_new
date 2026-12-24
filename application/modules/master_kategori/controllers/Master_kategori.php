@@ -87,6 +87,7 @@ class Master_kategori extends Admin_Controller
                 <div class='btn-group'>
                     " . $edit_btn . "
                     " . $delete_btn . "
+                    " . log_tombol_riwayat('kons_kategori_paket', $row['id_kategori_paket']) . "
                 </div>
             ";
             $data[] = $nestedData;
@@ -115,7 +116,14 @@ class Master_kategori extends Admin_Controller
             $this->form_validation->set_message('required', '%s harus diisi.');
             if ($this->form_validation->run() == TRUE) {
                 $data['kategori_paket'] = $this->clean_tag_input($this->input->post('nm_kategori'));
+                $log = log_awal('Master Kategori', 'Tambah', 'Kategori ditambahkan', 'kons_kategori_paket', null, $data['kategori_paket']);
+                if (!$log) {
+                    echo $this->query_error('Terjadi kesalahan, coba lagi');
+                    return;
+                }
                 $inserted = $this->db->insert('kons_kategori_paket', $data);
+                $id = $inserted ? $this->db->insert_id() : null;
+                log_selesai($log, null, $id ? log_snapshot('kategori', $id) : null, $id);
                 if ($inserted) {
                     $pesan  = "Data Successfully Saved";
                     $params['redirect_page']     = "YES";
@@ -158,9 +166,17 @@ class Master_kategori extends Admin_Controller
                 $this->form_validation->set_message('Check_Kategori', '%s Sudah ada !');
                 if ($this->form_validation->run() == TRUE) {
                     $data['kategori_paket'] = $this->clean_tag_input($kategori);
+                    $lama = log_snapshot('kategori', $id_kategori);
+                    $log = log_awal('Master Kategori', 'Ubah', 'Kategori diubah', 'kons_kategori_paket', $id_kategori, $lama['nomor'] ?? null);
+                    if (!$log) {
+                        echo $this->query_error('Terjadi kesalahan, coba lagi');
+                        return;
+                    }
                     $updated = $this->db
                         ->where('id_kategori_paket', $id_kategori)
                         ->update('kons_kategori_paket', $data);
+
+                    log_selesai($log, $lama, log_snapshot('kategori', $id_kategori));
 
                     if ($updated) {
                         $pesan  = "Data Successfully Saved";
@@ -209,13 +225,19 @@ class Master_kategori extends Admin_Controller
     {
         $post = $this->input->post();
 
+        $log = log_awal('Master Kategori', 'Tambah', 'Kategori ditambahkan', 'kons_kategori_paket', null, $post['nm_kategori']);
+        if (!$log) {
+            echo json_encode(['status' => 0, 'msg' => 'Please try again later !']);
+            return;
+        }
+
         $this->db->trans_begin();
 
         $data_insert = [
             'kategori_paket' => $post['nm_kategori']
         ];
 
-        $this->db->insert('kons_kategori_paket', $data_insert);
+        $id = $this->db->insert('kons_kategori_paket', $data_insert) ? $this->db->insert_id() : null;
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -226,6 +248,8 @@ class Master_kategori extends Admin_Controller
             $valid = 1;
             $msg = 'Data successfully saved!';
         }
+
+        log_selesai($log, null, $id ? log_snapshot('kategori', $id) : null, $id);
 
         echo json_encode([
             'status' => $valid,
@@ -251,6 +275,13 @@ class Master_kategori extends Admin_Controller
     {
         $post = $this->input->post();
 
+        $lama = log_snapshot('kategori', $post['id']);
+        $log = log_awal('Master Kategori', 'Ubah', 'Kategori diubah', 'kons_kategori_paket', $post['id'], $lama['nomor'] ?? null);
+        if (!$log) {
+            echo json_encode(['status' => 0, 'msg' => 'Please try again later !']);
+            return;
+        }
+
         $this->db->trans_begin();
 
         $data = [
@@ -269,6 +300,8 @@ class Master_kategori extends Admin_Controller
             $msg = 'Data successfully saved !';
         }
 
+        log_selesai($log, $lama, log_snapshot('kategori', $post['id']));
+
         echo json_encode([
             'status' => $valid,
             'msg' => $msg
@@ -284,6 +317,13 @@ class Master_kategori extends Admin_Controller
             $valid = 0;
             $msg = 'Maaf, kategori masih dipakai di dalam modul paket !';
         } else {
+            $lama = log_snapshot('kategori', $id);
+            $log = log_awal('Master Kategori', 'Hapus', 'Kategori dihapus', 'kons_kategori_paket', $id, $lama['nomor'] ?? null);
+            if (!$log) {
+                echo json_encode(['status' => 0, 'msg' => 'Please try again later !']);
+                return;
+            }
+
             $this->db->trans_begin();
 
             $this->db->update('kons_kategori_paket', ['deleted_by' => $this->auth->user_id(), 'deleted_date' => date('Y-m-d H:i:s')], ['id_kategori_paket' => $id]);
@@ -297,6 +337,8 @@ class Master_kategori extends Admin_Controller
                 $valid = 1;
                 $msg = 'Data successfully deleted !';
             }
+
+            log_selesai($log, $lama, log_snapshot('kategori', $id));
         }
 
         echo json_encode([

@@ -97,6 +97,23 @@ $ENABLE_DELETE  = has_permission('Master_Lab.Delete');
         color: #ffffff !important;
     }
 
+    .btn-table-action-history {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #1e293b !important;
+        background: #ffffff;
+        border: 1px solid #7b8a9c;
+        border-radius: 6px;
+        text-decoration: none !important;
+    }
+    .btn-table-action-history:hover {
+        background: #eef3f7;
+    }
+
     .btn-table-action-delete {
         display: inline-flex;
         align-items: center;
@@ -286,7 +303,7 @@ $ENABLE_DELETE  = has_permission('Master_Lab.Delete');
                         <th width="140" style="text-align: right;">Harga SSC / Titik</th>
                         <th width="140" style="text-align: right;">Harga Lab / Titik</th>
                         <th width="180">COA</th>
-                        <th class="no-sort" width="190" style="text-align: center;">Aksi</th>
+                        <th class="no-sort" width="270" style="text-align: center;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody></tbody>

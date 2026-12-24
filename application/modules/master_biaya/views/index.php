@@ -97,6 +97,23 @@ $ENABLE_DELETE  = has_permission('Master_Biaya.Delete');
         color: #ffffff !important;
     }
 
+    .btn-table-action-history {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #1e293b !important;
+        background: #ffffff;
+        border: 1px solid #7b8a9c;
+        border-radius: 6px;
+        text-decoration: none !important;
+    }
+    .btn-table-action-history:hover {
+        background: #eef3f7;
+    }
+
     /* Header Action Button */
     .btn-modern-add {
         display: inline-flex;
@@ -271,7 +288,7 @@ $ENABLE_DELETE  = has_permission('Master_Biaya.Delete');
                         <th>Nama Biaya</th>
                         <th width="150" style="text-align: center;">Tipe Biaya</th>
                         <th>COA</th>
-                        <th class="no-sort" width="160" style="text-align: center;">Aksi</th>
+                        <th class="no-sort" width="240" style="text-align: center;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody></tbody>

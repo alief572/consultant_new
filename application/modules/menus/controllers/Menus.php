@@ -96,6 +96,9 @@ class Menus extends Admin_Controller
     $parent_id      = $this->input->post('parent_id');
     $permission_id  = $this->input->post('permission_id');
 
+    // Hak akses diperiksa sebelum apa pun ditulis.
+    $this->auth->restrict($type == "edit" ? $this->managePermission : $this->addPermission);
+
     $max_menu = $this->db->select('MAX(id) AS id_max')->get('menus')->result_array();
     $id_max = $max_menu[0]['id_max'] + 1;
 
@@ -141,13 +144,14 @@ class Menus extends Admin_Controller
         'created_on' => date("Y-m-d H:i:s"),
         'created_by' => $this->auth->user_id()
       );
+      // Izin, menu, dan catatannya tersimpan atau batal bersama.
+      $this->db->trans_begin();
       $this->db->insert_batch("permissions", $data_perm);
       $permission_id = $id_permissions;
     }
     $status         = $this->input->post('status');
     $order          = $this->input->post('order');
     if ($type == "edit") {
-      $this->auth->restrict($this->managePermission);
       if ($id != "") {
         $data = array(
           array(
@@ -163,6 +167,8 @@ class Menus extends Admin_Controller
             'order' => $order,
           )
         );
+        $this->db->trans_begin();
+        $lama = log_snapshot('menu', $id);
         //Update data
         $result = $this->Menus_model->update_batch($data, 'id');
         $keterangan     = "SUKSES, Edit data Menus " . $id . ", atas Nama : " . $title;
@@ -171,6 +177,16 @@ class Menus extends Admin_Controller
         $kode_universal = $id;
         $jumlah         = 1;
         $sql            = $this->db->last_query();
+
+        $tercatat = $result && log_perubahan('Menus', 'Ubah', 'Menu diubah', 'menu', $id, $lama);
+        if (!$tercatat || $this->db->trans_status() === false) {
+          $this->db->trans_rollback();
+          $result     = FALSE;
+          $keterangan = "GAGAL, Edit data Menus " . $id . ", atas Nama : " . $title;
+          $status     = 0;
+        } else {
+          $this->db->trans_commit();
+        }
       } else {
         $result = FALSE;
         $keterangan     = "GAGAL, Edit data Menus " . $id . ", atas Nama : " . $title;
@@ -183,7 +199,6 @@ class Menus extends Admin_Controller
       simpan_aktifitas($nm_hak_akses, $kode_universal, $keterangan, $jumlah, $sql, $status);
     } else //Add New
     {
-      $this->auth->restrict($this->addPermission);
       $data = array(
         'title' => $title,
         'link' => $link,
@@ -214,6 +229,21 @@ class Menus extends Admin_Controller
         $sql            = $this->db->last_query();
         $result = FALSE;
       }
+
+      if ($result) {
+        // id_menu di atas hanya perkiraan MAX(id)+1; isi dengan ID menu yang sebenarnya.
+        $this->db->where_in('id_permission', array_column($data_perm, 'id_permission'))
+          ->update('permissions', array('id_menu' => $id));
+      }
+      $tercatat = $result && log_perubahan('Menus', 'Tambah', 'Menu ditambahkan', 'menu', $id);
+      if (!$tercatat || $this->db->trans_status() === false) {
+        $this->db->trans_rollback();
+        $result     = FALSE;
+        $keterangan = "GAGAL, tambah data Menus, atas Nama : " . $title;
+        $status     = 0;
+      } else {
+        $this->db->trans_commit();
+      }
       //Save Log
       simpan_aktifitas($nm_hak_akses, $kode_universal, $keterangan, $jumlah, $sql, $status);
     }
@@ -226,9 +256,19 @@ class Menus extends Admin_Controller
   {
     $this->auth->restrict($this->deletePermission);
     $id = $this->uri->segment(3);
-    if ($id != '') {
-      $get = $this->db->get_where('menus', array('id' => $id))->row();
-      $this->db->where(array('nm_menu' => $get->title))->delete('permissions');
+    $get = $id != '' ? $this->db->get_where('menus', array('id' => $id))->row() : null;
+    if ($get) {
+      $this->db->trans_begin();
+      $lama = log_snapshot('menu', $id);
+
+      // Judul menu bisa kembar, dan id_menu pada izin lama bisa menunjuk menu lain: keduanya harus cocok.
+      $milik = array('id_menu' => $id, 'nm_menu' => $get->title);
+      $lama['rinci'] = array();
+      foreach ($this->db->order_by('id_permission')->get_where('permissions', $milik)->result_array() as $izin) {
+        $lama['rinci']['Izin: ' . $izin['nm_permission']] = 'Ada';
+      }
+
+      $this->db->where($milik)->delete('permissions');
       $result = $this->Menus_model->delete($id);
       $keterangan     = "SUKSES, Delete data Menus " . $id;
       $status         = 1;
@@ -236,6 +276,16 @@ class Menus extends Admin_Controller
       $kode_universal = $id;
       $jumlah         = 1;
       $sql            = $this->db->last_query();
+
+      $tercatat = $result && log_perubahan('Menus', 'Hapus', 'Menu dihapus', 'menu', $id, $lama);
+      if (!$tercatat || $this->db->trans_status() === false) {
+        $this->db->trans_rollback();
+        $result     = 0;
+        $keterangan = "GAGAL, Delete data Menus " . $id;
+        $status     = 0;
+      } else {
+        $this->db->trans_commit();
+      }
     } else {
       $result = 0;
       $keterangan     = "GAGAL, Delete data Menus " . $id;

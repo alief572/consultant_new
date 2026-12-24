@@ -92,7 +92,7 @@ class Approval_project_budgeting extends Admin_Controller
                 $status = '<button type="button" class="btn btn-sm btn-danger">Rejected</button>';
             }
 
-            $option = $this->_render_buttons($item);
+            $option = $this->_render_buttons($item) . log_tombol_riwayat('kons_tr_spk_budgeting', $item->id_spk_penawaran);
 
 
 
@@ -342,6 +342,8 @@ class Approval_project_budgeting extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('budgeting', $post['id_spk_penawaran']);
+
         $this->db->select('a.*');
         $this->db->from('kons_tr_spk_penawaran a');
         $this->db->where('a.id_spk_penawaran', $post['id_spk_penawaran']);
@@ -515,6 +517,8 @@ class Approval_project_budgeting extends Admin_Controller
             exit;
         }
 
+        log_perubahan('Appr Project Budgeting', $log_lama ? 'Ubah' : 'Tambah', $log_lama ? 'Project budgeting disimpan ulang' : 'Project budgeting disimpan', 'budgeting', $post['id_spk_penawaran'], $log_lama);
+
         if ($this->db->trans_status() ===  false) {
             $this->db->trans_rollback();
             $valid = 0;
@@ -537,10 +541,16 @@ class Approval_project_budgeting extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_row = $this->db->get_where('kons_tr_spk_budgeting', ['id_spk_budgeting' => $id])->row_array();
+        $log_spk = $log_row['id_spk_penawaran'] ?? '';
+        $log_lama = log_snapshot('budgeting', $log_spk);
+
         $this->db->delete('kons_tr_spk_budgeting_others', ['id_spk_budgeting' => $id]);
         $this->db->delete('kons_tr_spk_budgeting_akomodasi', ['id_spk_budgeting' => $id]);
         $this->db->delete('kons_tr_spk_budgeting_aktifitas', ['id_spk_budgeting' => $id]);
         $this->db->delete('kons_tr_spk_budgeting', ['id_spk_budgeting' => $id]);
+
+        log_perubahan('Appr Project Budgeting', 'Hapus', 'Project budgeting dihapus', 'budgeting', $log_spk, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -567,7 +577,13 @@ class Approval_project_budgeting extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_row = $this->db->get_where('kons_tr_spk_budgeting', ['id_spk_budgeting' => $id_spk_budgeting])->row_array();
+        $log_spk = $log_row['id_spk_penawaran'] ?? '';
+        $log_lama = log_snapshot('budgeting', $log_spk);
+
         $this->db->update('kons_tr_spk_budgeting', ['sts' => 2, 'reject_reason' => $reject_reason], ['id_spk_budgeting' => $id_spk_budgeting]);
+
+        log_perubahan('Appr Project Budgeting', 'Tolak', 'Project budgeting ditolak', 'budgeting', $log_spk, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -593,12 +609,18 @@ class Approval_project_budgeting extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_row = $this->db->get_where('kons_tr_spk_budgeting', ['id_spk_budgeting' => $id_spk_budgeting])->row_array();
+        $log_spk = $log_row['id_spk_penawaran'] ?? '';
+        $log_lama = log_snapshot('budgeting', $log_spk);
+
         $this->db->update('kons_tr_spk_budgeting', [
             'sts' => 1,
             'reject_reason' => '',
             'approved_by' => $this->auth->user_id(),
             'approved_date' => date('Y-m-d H:i:s')
         ], ['id_spk_budgeting' => $id_spk_budgeting]);
+
+        log_perubahan('Appr Project Budgeting', 'Setujui', 'Project budgeting disetujui', 'budgeting', $log_spk, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();

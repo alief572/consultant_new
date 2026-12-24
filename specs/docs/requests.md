@@ -3,3 +3,41 @@
 Append-only capture of raw functional requests. Not a task queue — a request only becomes
 a workbook use case once confirmed as a genuine functional need (see `context/document-writer-only/workbook-conventions.md`).
 
+
+## REQ-01: Modul Activity Log
+
+- **Sumber:** permintaan user di sesi kerja, 23-12-2026
+- **Permintaan:** "gua mau ada buat modul activity log untuk project ini, dan referensi nya bisa dari project ini ya C:\xampp\htdocs\labmania"
+- **Konsep:** `docs/fr-nfr-activity-log.md` (draf 1)
+- **Mockup:** `ui-mockup/activity-log.html`
+- **Status:** konsep disetujui 23-12-2026; tahap 1 menunggu pengecekan user
+
+## REQ-02: Konsep dan mockup Activity Log tahap 2
+
+- **Sumber:** permintaan user di sesi kerja, 23-12-2026
+- **Permintaan:** "balikkin ke semula, fokus ke analisa dan buat dulu konsep dan mockup sesuai aturan di folder specs, dan taro hasil nya di folder specs"
+- **Konsep:** `docs/fr-nfr-activity-log-tahap-2.md` (draf 1)
+- **Mockup:** `ui-mockup/activity-log-tahap-2.html`
+- **Status:** disetujui 23-12-2026; 2A sudah dibangun
+
+## REQ-03: Daftar modul aktif untuk Activity Log
+
+- **Sumber:** permintaan user di sesi kerja, 23-12-2026
+- **Permintaan:** "ok, sekarang analisa dulu mana modul yang aktif buat jadi list modul yang akan dikerjakan otomatis simpan log nya"
+- **Hasil:** `docs/daftar-modul-activity-log.md` (draf 1)
+- **Status:** dipakai sebagai cakupan plan issue 2
+
+## REQ-04: Plan implementasi dan checkpoint Activity Log
+
+- **Sumber:** permintaan user di sesi kerja, 23-12-2026
+- **Permintaan:** "sekarang buatkan dulu file md plan implementation nya, sama file md untuk simpan checkpoint nya ya"
+- **Hasil:** `pm/issues/2-activity-log-rollout/plan.md` dan `checkpoint.md`
+- **Status:** plan disetujui 23-12-2026
+
+## REQ-05: Konsep dan mockup Activity Log tahap 4B
+
+- **Sumber:** permintaan user di sesi kerja, 24-12-2026
+- **Permintaan:** "Ya, lanjut 4B"
+- **Konsep:** `docs/fr-nfr-activity-log-tahap-4b.md` (draf 1)
+- **Mockup:** `ui-mockup/activity-log-tahap-4b.html`
+- **Status:** disetujui 24-12-2026; 4B-1 sampai 4B-3 sudah dibangun

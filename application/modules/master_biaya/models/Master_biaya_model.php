@@ -89,11 +89,13 @@ class Master_biaya_model extends BF_Model
 
         $hasil = [];
         $no = $start + 1;
+        $lihat_riwayat = has_permission('Activity_Log.View');
 
         foreach ($get_data_biaya->result() as $item) {
 
             $edit = '';
             $delete = '';
+            $riwayat = '';
 
             if (has_permission($this->ENABLE_MANAGE)) {
                 $edit = '<button type="button" class="btn-table-action-edit edit_biaya_modal" data-id="' . $item->id . '" title="Edit Data"><i class="fa fa-pencil-square-o"></i> <span>Edit</span></button>';
@@ -103,7 +105,12 @@ class Master_biaya_model extends BF_Model
                 $delete = '<button type="button" class="btn-table-action-delete del_biaya" data-id="' . $item->id . '" title="Hapus Data"><i class="fa fa-trash-o"></i> <span>Hapus</span></button>';
             }
 
-            $buttons = '<div class="text-center" style="display: inline-flex; gap: 4px;">' . $edit . $delete . '</div>';
+            if ($lihat_riwayat) {
+                $url = site_url('activity_log') . '?ref_table=kons_master_biaya&ref_id=' . $item->id;
+                $riwayat = '<a href="' . htmlspecialchars($url) . '" class="btn-table-action-history" title="Lihat Riwayat"><i class="fa fa-history"></i> <span>Riwayat</span></a>';
+            }
+
+            $buttons = '<div class="text-center" style="display: inline-flex; gap: 4px;">' . $edit . $delete . $riwayat . '</div>';
 
             $coa = '';
             if ($item->no_coa !== null && $item->nm_coa !== null) {

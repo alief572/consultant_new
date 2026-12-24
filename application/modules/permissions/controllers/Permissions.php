@@ -112,6 +112,9 @@ class Permissions extends Admin_Controller {
                                 )
                         );
 
+                $this->db->trans_begin();
+                $lama = log_snapshot('izin', $id);
+
                 //Update data
                 $result = $this->Permissions_model->update_batch($data,'id_permission');
 
@@ -121,6 +124,16 @@ class Permissions extends Admin_Controller {
                 $kode_universal = $id;
                 $jumlah         = 1;
                 $sql            = $this->db->last_query();
+
+                $tercatat = $result && log_perubahan('Permissions', 'Ubah', 'Izin diubah', 'izin', $id, $lama);
+                if (!$tercatat || $this->db->trans_status() === false) {
+                    $this->db->trans_rollback();
+                    $result     = FALSE;
+                    $keterangan = "GAGAL, Edit data Permissions ".$id.", atas Nama : ".$nama;
+                    $status     = 0;
+                } else {
+                    $this->db->trans_commit();
+                }
 
             }
             else
@@ -149,6 +162,8 @@ class Permissions extends Admin_Controller {
                                 'ket'=>$ket,
 								);
 
+            $this->db->trans_begin();
+
             //Add Data
             $id = $this->Permissions_model->insert($data);
 
@@ -173,6 +188,16 @@ class Permissions extends Admin_Controller {
                 $sql            = $this->db->last_query();
                 $result = FALSE;
             }
+
+            $tercatat = $result && log_perubahan('Permissions', 'Tambah', 'Izin ditambahkan', 'izin', $id);
+            if (!$tercatat || $this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                $result     = FALSE;
+                $keterangan = "GAGAL, tambah data Permissions, atas Nama : ".$nama;
+                $status     = 0;
+            } else {
+                $this->db->trans_commit();
+            }
             //Save Log
             simpan_aktifitas($nm_hak_akses, $kode_universal, $keterangan, $jumlah, $sql, $status);
 
@@ -192,6 +217,9 @@ class Permissions extends Admin_Controller {
 
         if($id!=''){
 
+            $this->db->trans_begin();
+            $lama = log_snapshot('izin', $id);
+
             $result = $this->Permissions_model->delete($id);
 
             $keterangan     = "SUKSES, Delete data Permissions ".$id;
@@ -200,6 +228,16 @@ class Permissions extends Admin_Controller {
             $kode_universal = $id;
             $jumlah         = 1;
             $sql            = $this->db->last_query();
+
+            $tercatat = $result && log_perubahan('Permissions', 'Hapus', 'Izin dihapus', 'izin', $id, $lama);
+            if (!$tercatat || $this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                $result     = 0;
+                $keterangan = "GAGAL, Delete data Permissions ".$id;
+                $status     = 0;
+            } else {
+                $this->db->trans_commit();
+            }
 
         }
         else

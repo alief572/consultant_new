@@ -248,6 +248,11 @@ class Laporan_kunjungan extends Admin_Controller
                 $action .= '<a href="' . base_url('laporan_kunjungan/generate_pdf/' . $item->id) . '" class="btn btn-sm btn-default" title="Download Report"><i class="fa fa-file-pdf-o"></i></a> ';
             }
 
+            $riwayat = log_url_riwayat('visit_report_headers', $item->id);
+            if ($riwayat !== '') {
+                $action .= '<a href="' . html_escape($riwayat) . '" class="btn btn-sm btn-default" title="Riwayat" aria-label="Riwayat ' . html_escape($item->report_id) . '"><i class="fa fa-history"></i></a>';
+            }
+
             $hasil[] = [
                 'no'          => $no,
                 'visit_date'  => $visit_date,
@@ -925,8 +930,11 @@ class Laporan_kunjungan extends Admin_Controller
                 $this->Laporan_kunjungan_model->save_improvements($header_id, $improvements);
             }
 
+            $keterangan = $status === 'final' ? 'Laporan disimpan sebagai final' : 'Laporan disimpan sebagai draf';
+            $tercatat = log_perubahan('Laporan Kunjungan', 'Tambah', $keterangan, 'laporan', $header_id);
+
             // Check transaction status
-            if ($this->db->trans_status() === false) {
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
                 echo json_encode([
                     'status' => 0,
@@ -935,7 +943,7 @@ class Laporan_kunjungan extends Admin_Controller
                 return;
             }
 
-            $this->db->trans_complete();
+            $this->db->trans_commit();
 
             echo json_encode([
                 'status'    => 1,
@@ -1072,6 +1080,8 @@ class Laporan_kunjungan extends Admin_Controller
         try {
             $now = date('Y-m-d H:i:s');
 
+            $lama = log_snapshot('laporan', $id);
+
             // Delete existing detail records
             $this->Laporan_kunjungan_model->delete_report_details($id);
 
@@ -1168,8 +1178,11 @@ class Laporan_kunjungan extends Admin_Controller
                 $this->Laporan_kunjungan_model->save_improvements($id, $improvements);
             }
 
+            $keterangan = $status === 'final' ? 'Laporan difinalkan' : 'Laporan diubah';
+            $tercatat = log_perubahan('Laporan Kunjungan', 'Ubah', $keterangan, 'laporan', $id, $lama);
+
             // Check transaction status
-            if ($this->db->trans_status() === false) {
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
                 echo json_encode([
                     'status' => 0,
@@ -1178,7 +1191,7 @@ class Laporan_kunjungan extends Admin_Controller
                 return;
             }
 
-            $this->db->trans_complete();
+            $this->db->trans_commit();
 
             echo json_encode([
                 'status'    => 1,
@@ -1220,7 +1233,9 @@ class Laporan_kunjungan extends Admin_Controller
             return;
         }
 
-        $result = $this->Laporan_kunjungan_model->update_action_plan_status($id_plan, $status);
+        $result = $this->ubah_berlog('visit_report_action_plans', $id_plan, 'Status action plan diubah', function () use ($id_plan, $status) {
+            return $this->Laporan_kunjungan_model->update_action_plan_status($id_plan, $status);
+        });
 
         if ($result) {
             echo json_encode([
@@ -1523,6 +1538,8 @@ class Laporan_kunjungan extends Admin_Controller
         // Begin transaction
         $this->db->trans_begin();
 
+        $lama = log_snapshot('laporan', $id_report);
+
         // Delete details first (action plans, activities, improvements)
         $this->Laporan_kunjungan_model->delete_report_details($id_report);
 
@@ -1530,7 +1547,9 @@ class Laporan_kunjungan extends Admin_Controller
         $this->db->where('id', $id_report);
         $this->db->delete('visit_report_headers');
 
-        if ($this->db->trans_status() === false) {
+        $tercatat = log_perubahan('Laporan Kunjungan', 'Hapus', 'Laporan dihapus', 'laporan', $id_report, $lama);
+
+        if (!$tercatat || $this->db->trans_status() === false) {
             $this->db->trans_rollback();
             echo json_encode([
                 'status' => 0,
@@ -1539,7 +1558,7 @@ class Laporan_kunjungan extends Admin_Controller
             return;
         }
 
-        $this->db->trans_complete();
+        $this->db->trans_commit();
 
         echo json_encode([
             'status' => 1,
@@ -1563,13 +1582,15 @@ class Laporan_kunjungan extends Admin_Controller
             return;
         }
 
-        $this->db->where('id', $id);
-        $this->db->update('visit_report_action_plans', [
-            'status' => $new_status,
-            'updated_at' => date('Y-m-d H:i:s')
-        ]);
+        $result = $this->ubah_berlog('visit_report_action_plans', $id, 'Status action plan diubah', function () use ($id, $new_status) {
+            $this->db->where('id', $id);
+            return $this->db->update('visit_report_action_plans', [
+                'status' => $new_status,
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+        });
 
-        if ($this->db->affected_rows() >= 0) {
+        if ($result) {
             echo json_encode(['status' => 1, 'pesan' => 'Status berhasil diperbarui.']);
         } else {
             echo json_encode(['status' => 0, 'pesan' => 'Gagal memperbarui status.']);
@@ -1592,13 +1613,15 @@ class Laporan_kunjungan extends Admin_Controller
             return;
         }
 
-        $this->db->where('id', $id);
-        $this->db->update('visit_report_improvements', [
-            'status' => $new_status,
-            'updated_at' => date('Y-m-d H:i:s')
-        ]);
+        $result = $this->ubah_berlog('visit_report_improvements', $id, 'Status improvement diubah', function () use ($id, $new_status) {
+            $this->db->where('id', $id);
+            return $this->db->update('visit_report_improvements', [
+                'status' => $new_status,
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+        });
 
-        if ($this->db->affected_rows() >= 0) {
+        if ($result) {
             echo json_encode(['status' => 1, 'pesan' => 'Status berhasil diperbarui.']);
         } else {
             echo json_encode(['status' => 0, 'pesan' => 'Gagal memperbarui status.']);
@@ -1620,17 +1643,46 @@ class Laporan_kunjungan extends Admin_Controller
             return;
         }
 
-        $this->db->where('id', $id);
-        $this->db->update('visit_report_improvements', [
-            'hasil_improvement' => $hasil !== null ? $hasil : '',
-            'updated_at' => date('Y-m-d H:i:s')
-        ]);
+        $result = $this->ubah_berlog('visit_report_improvements', $id, 'Hasil improvement diubah', function () use ($id, $hasil) {
+            $this->db->where('id', $id);
+            return $this->db->update('visit_report_improvements', [
+                'hasil_improvement' => $hasil !== null ? $hasil : '',
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+        });
 
-        if ($this->db->affected_rows() >= 0) {
+        if ($result) {
             echo json_encode(['status' => 1, 'pesan' => 'Hasil improvement berhasil disimpan.']);
         } else {
             echo json_encode(['status' => 0, 'pesan' => 'Gagal menyimpan.']);
         }
+    }
+
+    /**
+     * Ubah satu action plan atau improvement dan catat pada laporan induknya.
+     * Penulisan dan log tersimpan atau batal bersama.
+     *
+     * @return bool false bila penulisan ditolak atau gagal, atau log gagal
+     */
+    private function ubah_berlog($tabel, $id, $keterangan, callable $tulis)
+    {
+        $this->db->trans_begin();
+
+        $baris = $this->db->select('report_id')->get_where($tabel, ['id' => $id])->row();
+        $lama = $baris ? log_snapshot('laporan', $baris->report_id) : null;
+        $berhasil = $tulis();
+
+        if ($berhasil && $lama) {
+            $berhasil = log_perubahan('Laporan Kunjungan', 'Ubah', $keterangan, 'laporan', $baris->report_id, $lama);
+        }
+
+        if (!$berhasil || $this->db->trans_status() === false) {
+            $this->db->trans_rollback();
+            return false;
+        }
+
+        $this->db->trans_commit();
+        return true;
     }
 
     /**

@@ -136,6 +136,8 @@ class Approval_kasbon_overbudget extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('overbudget', $id);
+
         $approved_data = [
             'sts'           => 1
         ];
@@ -161,6 +163,8 @@ class Approval_kasbon_overbudget extends Admin_Controller
         $check_6 = $this->db->get_where('kons_tr_kasbon_req_ovb_subcont_perusahaan_header', ['id_request_ovb' => $id])->row();
         if ($check_6) $this->_auto_inject_ovb_custom($id, 6);
 
+
+        log_perubahan('Appr Overbudget', 'Setujui', 'Overbudget disetujui', 'overbudget', $id, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -323,6 +327,8 @@ class Approval_kasbon_overbudget extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('overbudget', $id);
+
         $reject_data = array('sts' => 2, 'reject_reason' => $reject_reason);
         $this->db->update('kons_tr_kasbon_req_ovb_akomodasi_header', $reject_data, ['id_request_ovb' => $id]);
         $this->db->update('kons_tr_kasbon_req_ovb_subcont_header', $reject_data, ['id_request_ovb' => $id]);
@@ -330,6 +336,8 @@ class Approval_kasbon_overbudget extends Admin_Controller
         $this->db->update('kons_tr_kasbon_req_ovb_lab_header', $reject_data, ['id_request_ovb' => $id]);
         $this->db->update('kons_tr_kasbon_req_ovb_subcont_tenaga_ahli_header', $reject_data, ['id_request_ovb' => $id]);
         $this->db->update('kons_tr_kasbon_req_ovb_subcont_perusahaan_header', $reject_data, ['id_request_ovb' => $id]);
+
+        log_perubahan('Appr Overbudget', 'Tolak', 'Overbudget ditolak', 'overbudget', $id, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();

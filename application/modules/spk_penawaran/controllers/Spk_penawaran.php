@@ -481,6 +481,8 @@ class SPK_penawaran extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
+
         // Hanya kolom komisi: sts_spk, approval_*, reject_*, edited_* tidak ikut diubah.
         $this->db->update('kons_tr_spk_penawaran', $data_baru, ['id_spk_penawaran' => $id_spk_penawaran]);
         $this->db->insert('kons_tr_spk_komisi_log', [
@@ -491,6 +493,8 @@ class SPK_penawaran extends Admin_Controller
             'created_by' => $this->auth->user_id(),
             'created_date' => date('Y-m-d H:i:s')
         ]);
+
+        log_perubahan('SPK', 'Ubah', 'Komisi diubah. Alasan: ' . $alasan, 'spk', $id_spk_penawaran, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -825,7 +829,7 @@ class SPK_penawaran extends Admin_Controller
         if ($this->auth->user_id() == '7') {
             $html .= '<li class="spk-action-divider" role="separator"></li><li><a href="#" class="del_spk spk-action-danger" data-id_spk_penawaran="' . $label . '">' . $icon('delete') . '<span>Hapus SPK</span></a></li>';
         }
-        return $html . '</ul></div>';
+        return $html . log_butir_riwayat('kons_tr_spk_penawaran', $item->id_spk_penawaran) . '</ul></div>';
     }
 
     public function get_data_penawaran()
@@ -1308,6 +1312,9 @@ class SPK_penawaran extends Admin_Controller
         }
 
         // Execute all inserts via model (single transaction)
+        // Model punya transaksi sendiri; transaksi luar ini membuat SPK dan catatannya batal bersama.
+        $this->db->trans_begin();
+
         $result = $this->Spk_penawaran_model->insert_spk_penawaran(
             $arr_insert,
             $data_insert_aktifitas,
@@ -1315,6 +1322,12 @@ class SPK_penawaran extends Admin_Controller
             $post['id_quotation'],
             $post['tipe_informasi_awal']
         );
+
+        if ($result) {
+            log_perubahan('SPK', 'Tambah', 'SPK dibuat', 'spk', $id_spk_penawaran);
+        }
+        $result = $result && $this->db->trans_status() !== false;
+        $result ? $this->db->trans_commit() : $this->db->trans_rollback();
 
         if ($result) {
             $revisi = $this->Spk_penawaran_model->get_revisi($id_spk_penawaran);
@@ -1338,6 +1351,8 @@ class SPK_penawaran extends Admin_Controller
             echo json_encode(['status' => 0, 'msg' => 'SPK sudah ada approval, harus di-reject dulu sebelum bisa direvisi.']);
             return;
         }
+
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
 
         $get_penawaran = $this->db->get_where('kons_tr_penawaran', ['id_quotation' => $get_spk_penawaran->id_penawaran])->row();
 
@@ -1536,6 +1551,8 @@ class SPK_penawaran extends Admin_Controller
 
         $update_penawaran_sts_cust = $this->db->update('kons_tr_penawaran', ['sts_cust' => $post['tipe_informasi_awal']], ['id_quotation' => $get_spk_penawaran->id_penawaran]);
 
+        log_perubahan('SPK', 'Ubah', 'SPK direvisi', 'spk', $id_spk_penawaran, $log_lama);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
             $valid = 0;
@@ -1558,11 +1575,15 @@ class SPK_penawaran extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
+
         $this->db->update('kons_tr_penawaran', ['id_spk_penawaran' => null], ['id_spk_penawaran' => $id_spk_penawaran]);
         $this->db->delete('kons_tr_spk_penawaran_payment', ['id_spk_penawaran' => $id_spk_penawaran]);
         $this->db->delete('kons_tr_spk_penawaran_subcont', ['id_spk_penawaran' => $id_spk_penawaran]);
         $this->db->delete('kons_tr_spk_penawaran', ['id_spk_penawaran' => $id_spk_penawaran]);
         $this->db->delete('kons_tr_spk_aktifitas', ['id_spk_penawaran' => $id_spk_penawaran]);
+
+        log_perubahan('SPK', 'Hapus', 'SPK dihapus', 'spk', $id_spk_penawaran, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -2086,6 +2107,13 @@ class SPK_penawaran extends Admin_Controller
                 $this->db->insert_batch('kons_tr_spk_non_kons_payment', $arr_insert_top);
             }
 
+            $log_termin = [];
+            foreach ($arr_insert_top as $no => $top) {
+                $log_termin['Termin ' . ($no + 1) . ': ' . $top['term_payment']] = ['old' => null, 'new' => $top['persen_payment'] . '% = ' . $top['nominal_payment']];
+            }
+            write_log('SPK', 'Tambah', 'SPK non konsultasi dibuat', ['new' => $arr_insert_header, 'detail_changes' => $log_termin],
+                'kons_tr_spk_non_kons', $id_spk_penawaran, $id_spk_penawaran);
+
             if ($this->db->trans_status() === false) {
                 throw new Exception('Database transaction failed');
             }
@@ -2122,6 +2150,11 @@ class SPK_penawaran extends Admin_Controller
             ];
 
             $this->db->update('kons_tr_spk_non_kons', $arr_update, array('id_spk_penawaran' => $id_spk_penawaran));
+
+            write_log('SPK', 'Hapus', 'SPK non konsultasi dihapus', null, 'kons_tr_spk_non_kons', $id_spk_penawaran, $id_spk_penawaran);
+            if ($this->db->trans_status() === false) {
+                throw new Exception('Gagal menghapus, silakan coba lagi.', 500);
+            }
 
             $this->db->trans_commit();
 

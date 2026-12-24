@@ -72,4 +72,26 @@
 #       One line that stays true as the row moves. Not a plan — the plan is the
 #       capsule.
 
-issues: []
+issues:
+  - id: 1
+    title: "Activity Log tahap 1: fondasi dan percontohan Master Biaya"
+    type: feature
+    epic: activity-log
+    slug: 1-activity-log
+    status: in_review
+    source: docs/requests.md REQ-01
+    depends_on: []
+    summary: >-
+      Tabel, helper, halaman, dan pencatatan Master Biaya sudah dibangun dan
+      lolos tes. SQL baru dijalankan di database lokal. Menunggu pengecekan user.
+  - id: 2
+    title: "Activity Log: penerapan ke 28 modul aktif (tahap 2A sampai 4B)"
+    type: feature
+    epic: activity-log
+    slug: 2-activity-log-rollout
+    status: in_review
+    source: docs/requests.md REQ-04
+    depends_on: [1]
+    summary: >-
+      Tahap 2 diterima. Tahap 3 diterima. Konsep 4A disetujui; 4A selesai dikode, menunggu dicek user. Semua tahap sampai 4B selesai dikode, menunggu dicek user dan commit.
+      Posisi terakhir di pm/issues/2-activity-log-rollout/checkpoint.md.

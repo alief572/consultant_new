@@ -1241,6 +1241,10 @@ class Approval_expense_report_project extends Admin_Controller
             }
 
             $action = '<a href="' . base_url('approval_expense_report_project/req_app/' . str_replace('/', '|', $item->id_header)) . '" class="mkb b-blue b-sm"><i class="fa fa-check"></i></a>';
+            $riwayat = log_url_riwayat('kons_tr_expense_report_project_header', $item->id);
+            if ($riwayat !== '') {
+                $action .= ' <a href="' . html_escape($riwayat) . '" class="mkb b-out b-sm" title="Riwayat" aria-label="Riwayat ' . html_escape($item->id) . '"><i class="fa fa-history"></i></a>';
+            }
 
             $hasil[] = [
                 'no' => $no,
@@ -2603,6 +2607,8 @@ class Approval_expense_report_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('expense', $get_header->id);
+
         $this->db->update('kons_tr_expense_report_project_header', [
             'sts' => 1,
             'sts_req' => null,
@@ -2672,6 +2678,9 @@ class Approval_expense_report_project extends Admin_Controller
 
         // print_r($arr_jurnal);
         // exit;
+
+        // Sebelum menulis ke Sendigs, supaya kegagalan log tidak meninggalkan data di sana.
+        log_perubahan('Appr Expense Report', 'Setujui', 'Expense report disetujui', 'expense', $get_header->id, $log_lama);
 
         $db_debug = $this->db->db_debug;
         $this->db->db_debug = false;
@@ -2779,7 +2788,16 @@ class Approval_expense_report_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = [];
+        foreach ($this->db->select('id')->get_where('kons_tr_expense_report_project_header', ['id_header' => $id_header])->result() as $expense) {
+            $log_lama[$expense->id] = log_snapshot('expense', $expense->id);
+        }
+
         $this->db->update('kons_tr_expense_report_project_header', ['sts_req' => null, 'reject_reason' => $reject_reason], ['id_header' => $id_header]);
+
+        foreach ($log_lama as $id_expense => $lama) {
+            log_perubahan('Appr Expense Report', 'Tolak', 'Expense report ditolak', 'expense', $id_expense, $lama);
+        }
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();

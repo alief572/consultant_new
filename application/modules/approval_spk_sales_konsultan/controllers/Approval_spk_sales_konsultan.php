@@ -609,6 +609,7 @@ class Approval_spk_sales_konsultan extends Admin_Controller
                 ';
                 }
             }
+            $option .= log_butir_riwayat('kons_tr_spk_penawaran', $item->id_spk_penawaran);
             $option .= '</ul>';
 
             $nm_marketing = $item->nm_sales;
@@ -671,6 +672,8 @@ class Approval_spk_sales_konsultan extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
+
         $data_arr = [];
         if ($get_spk->id_sales == $get_user->employee_id) {
             $data_arr = [
@@ -721,6 +724,10 @@ class Approval_spk_sales_konsultan extends Admin_Controller
             $update_reject_spk = $this->db->update('kons_tr_spk_penawaran', $data_arr, ['id_spk_penawaran' => $id_spk_penawaran]);
         }
 
+        if (!empty($data_arr)) {
+            log_perubahan('Appr SPK Sales & Konsultan', 'Tolak', 'SPK ditolak Sales & Konsultan', 'spk', $id_spk_penawaran, $log_lama);
+        }
+
         if ($this->db->trans_status() === false || empty($data_arr)) {
             $this->db->trans_rollback();
             $valid = 0;
@@ -749,6 +756,8 @@ class Approval_spk_sales_konsultan extends Admin_Controller
         $get_spk = $this->db->get_where('kons_tr_spk_penawaran', array('id_spk_penawaran' => $id_spk_penawaran))->row();
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
 
         $data_arr_sales = [];
         $data_arr_konsultan1 = [];
@@ -808,6 +817,16 @@ class Approval_spk_sales_konsultan extends Admin_Controller
                 print_r($this->db->error()['message']);
                 exit;
             }
+        }
+
+        $log_peran = [];
+        foreach (['Sales' => $data_arr_sales, 'Konsultan 1' => $data_arr_konsultan1, 'Konsultan 2' => $data_arr_konsultan2] as $peran => $data_peran) {
+            if (!empty($data_peran)) {
+                $log_peran[] = $peran;
+            }
+        }
+        if ($log_peran) {
+            log_perubahan('Appr SPK Sales & Konsultan', 'Setujui', 'Disetujui sebagai ' . implode(', ', $log_peran), 'spk', $id_spk_penawaran, $log_lama);
         }
 
         if ($this->db->trans_status() === false) {

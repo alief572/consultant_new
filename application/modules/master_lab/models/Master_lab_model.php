@@ -63,8 +63,11 @@ class Master_lab_model extends BF_Model
                 print_r($this->db->last_query());
                 exit;
             }
+            $id_baru = $this->db->insert_id();
 
-            if ($this->db->trans_status() === false) {
+            $tercatat = write_log('Master Lab', 'Tambah', 'Data lab ditambahkan', ['new' => $data_insert], 'kons_master_lab', $id_baru, $isu_lingkungan);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
 
                 $valid = 0;
@@ -88,6 +91,8 @@ class Master_lab_model extends BF_Model
                 'updated_date' => date('Y-m-d H:i:s')
             ];
 
+            $lama = $this->db->get_where('kons_master_lab', ['id' => $id])->row_array();
+
             $update_lab = $this->db->update('kons_master_lab', $data_update, array('id' => $id));
             if (!$update_lab) {
                 $this->db->trans_rollback();
@@ -96,7 +101,9 @@ class Master_lab_model extends BF_Model
                 exit;
             }
 
-            if ($this->db->trans_status() === false) {
+            $tercatat = $lama && write_log('Master Lab', 'Ubah', 'Data lab diubah', ['old' => $lama, 'new' => $data_update], 'kons_master_lab', $id, $isu_lingkungan);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
 
                 $valid = 0;
@@ -119,6 +126,8 @@ class Master_lab_model extends BF_Model
     {
         $this->db->trans_begin();
 
+        $lama = $this->db->get_where('kons_master_lab', ['id' => $id])->row_array();
+
         $delete_lab = $this->db->update('kons_master_lab', array('deleted_by' => $this->auth->user_id(), 'deleted_date' => date('Y-m-d H:i:s')), array('id' => $id));
         if (!$delete_lab) {
             $this->db->trans_rollback();
@@ -127,7 +136,9 @@ class Master_lab_model extends BF_Model
             exit;
         }
 
-        if ($this->db->trans_status() === false) {
+        $tercatat = $lama && write_log('Master Lab', 'Hapus', 'Data lab dihapus', ['old' => $lama], 'kons_master_lab', $id, $lama['isu_lingkungan']);
+
+        if (!$tercatat || $this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
             $valid = 0;
@@ -213,7 +224,13 @@ class Master_lab_model extends BF_Model
                 $del_btn = '<button type="button" class="btn-table-action-delete del_lab" data-id="' . $item->id . '" title="Hapus Data"><i class="fa fa-trash-o"></i> <span>Hapus</span></button>';
             }
 
-            $option = '<div class="text-center" style="display: inline-flex; gap: 4px;">' . $view_btn . $edit_btn . $del_btn . '</div>';
+            $riwayat = '';
+            $url = log_url_riwayat('kons_master_lab', $item->id);
+            if ($url !== '') {
+                $riwayat = '<a href="' . html_escape($url) . '" class="btn-table-action-history" title="Lihat Riwayat"><i class="fa fa-history"></i> <span>Riwayat</span></a>';
+            }
+
+            $option = '<div class="text-center" style="display: inline-flex; gap: 4px;">' . $view_btn . $edit_btn . $del_btn . $riwayat . '</div>';
 
             $coa = '<span class="text-muted">-</span>';
             if (!empty($item->no_coa)) {

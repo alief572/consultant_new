@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity Log Tahap 4A | Mockup Consultant</title>
+<!-- Mengikuti docs/fr-nfr-activity-log-tahap-4a.md. Gaya sama dengan mockup tahap 1 (tema AdminLTE skin-blue aplikasi).
+     Tabel dipakai karena pembaca membandingkan nilai antar baris; hijau dan merah hanya menandai sesudah dan sebelum. -->
+<style>
+  :root { --biru:#2f6f94; --biru-tua:#245873; --sisi:#222d32; --tinta:#1e293b; --redup:#526072; --garis:#dbe2ea; --kendali:#7b8a9c; --latar:#ecf0f5;
+    --hijau:#17653a; --hijau-l:#e3f4e9; --merah:#a32020; --merah-l:#fdeaea; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 Poppins, Montserrat, "Segoe UI", sans-serif; color:var(--tinta); background:var(--latar); }
+  button, select, input { font:inherit; color:inherit; }
+  button, select, a[href] { cursor:pointer; }
+  button:disabled { cursor:not-allowed; opacity:.55; }
+  :focus-visible { outline:3px solid #b45309; outline-offset:2px; }
+  .panel { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:8px 20px; background:#fff7e0; border-bottom:1px solid #d9b95b; font-size:13px; }
+  .panel label { display:flex; align-items:center; gap:8px; }
+  .atas { background:var(--biru); color:#fff; padding:12px 20px; font-size:18px; font-weight:600; }
+  .badan { display:grid; grid-template-columns:220px minmax(0,1fr); min-height:calc(100vh - 100px); }
+  nav { background:var(--sisi); padding:12px 0; }
+  nav a { display:block; padding:12px 20px; color:#d5dfe4; text-decoration:none; }
+  nav a:hover { background:#2c3b41; color:#fff; }
+  nav a[aria-current] { background:#1a2226; color:#fff; font-weight:600; }
+  main { padding:20px; min-width:0; }
+  h1 { font-size:22px; font-weight:600; margin:0 0 4px; }
+  .intro { margin:0 0 16px; color:var(--redup); max-width:75ch; }
+  .kartu { background:#fff; border:1px solid var(--garis); border-radius:12px; padding:20px; }
+  .saring { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; align-items:end; margin-bottom:16px; }
+  .saring label { font-size:12px; font-weight:600; color:var(--redup); }
+  .saring .cari { grid-column:span 2; }
+  .saring input, .saring select { display:block; width:100%; margin-top:4px; font-size:14px; font-weight:400; color:var(--tinta); }
+  input, select { height:38px; padding:0 10px; border:1px solid var(--kendali); border-radius:6px; background:#fff; }
+  .tbl { height:38px; padding:0 14px; border:1px solid var(--kendali); border-radius:6px; background:#fff; font-weight:600; }
+  .tbl:hover:not(:disabled) { background:#eef3f7; }
+  .tbl:active:not(:disabled) { background:#dde6ed; }
+  .tbl.utama { background:var(--biru); border-color:var(--biru); color:#fff; }
+  .tbl.utama:hover { background:var(--biru-tua); }
+  .lingkup { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:10px 14px; margin-bottom:16px; background:#e8f1f6; border-radius:6px; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:13px; padding:11px 12px; background:var(--biru); color:#fff; font-weight:600; }
+  td { padding:11px 12px; border-top:1px solid var(--garis); vertical-align:top; overflow-wrap:break-word; }
+  tbody tr:hover { background:#f6f9fb; }
+  small { display:block; color:var(--redup); font-size:12px; }
+  .waktu { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .aksi, .tbl { white-space:nowrap; }
+  .aksi { display:inline-block; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600; background:#e8edf2; color:#33475b; }
+  .aksi.plus { background:var(--hijau-l); color:var(--hijau); }
+  .aksi.minus { background:var(--merah-l); color:var(--merah); }
+  .ubah + .ubah { margin-top:4px; }
+  .lama { color:var(--merah); background:var(--merah-l); padding:0 4px; border-radius:3px; }
+  .baru { color:var(--hijau); background:var(--hijau-l); padding:0 4px; border-radius:3px; }
+  .kaki { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-top:16px; }
+  .kaki div { display:flex; gap:8px; align-items:center; }
+  .pesan { padding:40px 16px; text-align:center; }
+  .pesan p { margin:0 auto 12px; max-width:52ch; color:var(--redup); }
+  .pesan strong { display:block; font-size:16px; margin-bottom:4px; }
+  .salah { color:var(--merah); font-weight:600; margin:0 0 12px; }
+  dialog { width:min(780px,calc(100vw - 24px)); max-height:calc(100vh - 40px); padding:0; border:0; border-radius:12px; color:var(--tinta); box-shadow:0 16px 40px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(15,23,42,.55); }
+  dialog header { background:var(--biru); color:#fff; padding:14px 20px; }
+  dialog h2 { margin:0; font-size:17px; font-weight:600; overflow-wrap:anywhere; }
+  .isi { padding:20px; }
+  dl { display:grid; grid-template-columns:120px 1fr; gap:6px 12px; margin:0 0 16px; }
+  dt { color:var(--redup); } dd { margin:0; overflow-wrap:anywhere; }
+  .tutup { padding:0 20px 20px; text-align:right; }
+  @media (max-width:900px) {
+    .badan { display:block; }
+    nav { display:flex; padding:0; } nav a { flex:1; text-align:center; }
+    main { padding:12px; } .kartu { padding:14px; }
+    input, select, .tbl { min-height:44px; }
+    .saring { grid-template-columns:1fr 1fr; }
+    .daftar thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .daftar, .daftar tbody { display:block; }
+    .daftar tr { display:block; border:1px solid var(--garis); border-radius:8px; padding:8px 12px; margin-bottom:12px; }
+    .daftar td { display:grid; grid-template-columns:92px minmax(0,1fr); gap:8px; border:0; padding:5px 0; }
+    .daftar td::before { content:attr(data-l); color:var(--redup); font-size:12px; }
+    .daftar .no { display:none; }
+    dl { grid-template-columns:96px 1fr; }
+    .isi { padding:14px; } .isi th, .isi td { padding:8px; }
+  }
+  .atasdaftar { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .tombol { display:flex; flex-wrap:wrap; gap:8px; }
+  .angka { text-align:right; font-variant-numeric:tabular-nums; }
+  h3 { font-size:14px; font-weight:600; margin:16px 0 6px; }
+  .isi table { table-layout:fixed; } .isi th:first-child { width:30%; }
+  .hasil { padding:10px 14px; border-radius:6px; margin-bottom:16px; font-weight:600; }
+  .hasil.ok { background:var(--hijau-l); color:var(--hijau); } .hasil.gagal { background:var(--merah-l); color:var(--merah); }
+  .tutup { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+  @media (max-width:900px) { nav { flex-wrap:wrap; } nav a { flex:1 1 40%; } .angka { text-align:left; } .saring .cari { grid-column:1 / -1; } }
+</style>
+</head>
+<body>
+<section class="panel" aria-label="Pengaturan mockup">
+  <strong>Mockup tahap 4A, semua data adalah contoh.</strong>
+  <label>Hak akses <select id="p-hak"><option value="1">Punya Activity_Log.View</option><option value="0">Tidak punya</option></select></label>
+  <label>Penyimpanan log <select id="p-log"><option value="1">Berhasil</option><option value="0">Gagal</option></select></label>
+  <label>Keadaan daftar <select id="p-keadaan"><option value="normal">Normal</option><option value="muat">Memuat</option><option value="gagal">Gagal memuat</option><option value="kosong">Kosong</option></select></label>
+</section>
+<header class="atas">Consultant</header>
+<div class="badan">
+  <nav aria-label="Menu" id="nav"></nav>
+  <main id="main"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-j"></dialog>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const rp = n => Number(n).toLocaleString('id-ID');
+const item = (q, h) => `${q} x ${rp(h)} = ${rp(q * h)}`;
+const AD = 'Admin Contoh', ST = 'Staf Contoh';
+const L1 = 'LAB-CONTOH-01', C1 = 'CUST-CONTOH-01', P1 = 'PRD-CONTOH-01';
+
+// Perubahan: [kelompok, field, sebelum, sesudah]. Kelompok: d = data, i = rincian aktifitas, c = kontak
+const LOG = [
+  ['2026-12-01 09:00', ST, 'Master Lab', 'Tambah', L1, 'Data lab ditambahkan', [['d', 'Isu lingkungan', '', 'Air limbah'], ['d', 'Harga SSC', '', rp(1200000)], ['d', 'Harga lab', '', rp(900000)]]],
+  ['2026-12-03 10:12', AD, 'Master Lab', 'Ubah', L1, 'Data lab diubah', [['d', 'Harga SSC', rp(1200000), rp(1350000)]]],
+  ['2026-12-04 08:30', ST, 'Master Customer', 'Tambah', C1, 'Customer ditambahkan', [['d', 'Nama customer', '', 'PT Contoh'], ['d', 'NPWP', '', '00.000.000.0-000.000'], ['c', 'PIC Budi', '', 'Purchasing, 0800-0000'], ['c', 'KTP PIC Budi', '', '0000000000000000']]],
+  ['2026-12-05 14:40', ST, 'Master Customer', 'Ubah', C1, 'Customer diubah', [['d', 'Alamat', 'Jalan Contoh 1', 'Jalan Contoh 2'], ['c', 'PIC Budi', 'Purchasing, 0800-0000', 'Purchasing, 0800-1111']]],
+  ['2026-12-08 09:15', AD, 'Master Produk', 'Tambah', P1, 'Produk ditambahkan', [['d', 'Nama produk', '', 'Pendampingan ISO Contoh'], ['i', 'Aktifitas Gap Analysis', '', item(2, 3000000)], ['i', 'Aktifitas Training', '', item(3, 2500000)]]],
+  ['2026-12-09 11:05', AD, 'Master Produk', 'Ubah', P1, 'Produk diubah', [['i', 'Aktifitas Training', item(3, 2500000), item(4, 2500000)]]],
+  ['2026-12-10 15:20', AD, 'Master Aktifitas', 'Ubah', 'AKT-CONTOH-01', 'Check point diubah', [['i', 'Check point 2', 'Dokumen awal', 'Dokumen awal dan daftar hadir']]],
+  ['2026-12-11 09:45', AD, 'Master Kategori', 'Tambah', 'KAT-CONTOH-01', 'Kategori ditambahkan', [['d', 'Kategori paket', '', 'Sertifikasi Contoh']]]
+].map((r, i) => ({ id: i, waktu: r[0], user: r[1], modul: r[2], aksi: r[3], ref: r[4], ket: r[5], ubah: r[6] }));
+
+const LAYAR = {
+  lab: { j: 'Master Lab', kolom: ['Nomor', 'Isu lingkungan', 'Harga SSC', 'Status'], baris: [[L1, 'Air limbah', rp(1350000), 'Aktif']] },
+  customer: { j: 'Master Customer', kolom: ['Nomor', 'Nama', 'Total PIC', 'Status'], baris: [[C1, 'PT Contoh', '1', 'Aktif']] },
+  produk: { j: 'Master Produk', kolom: ['Nomor', 'Nama produk', 'Harga', 'Status'], baris: [[P1, 'Pendampingan ISO Contoh', rp(16000000), 'Aktif']] }
+};
+const KELOMPOK = { d: 'Data', i: 'Rincian aktifitas', c: 'Kontak' };
+const kosongF = () => ({ q: '', modul: '', aksi: '' });
+const S = { layar: 'lab', ref: '', f: kosongF(), hal: 1, per: 10, hak: true, log: true, keadaan: 'normal', hasil: null };
+
+const tgl = w => { const [d, j] = w.split(' '); return [d.split('-').reverse().join('-'), j]; };
+const kelas = a => ['Tambah', 'Setujui', 'Bayar'].includes(a) ? 'plus' : ['Hapus', 'Tolak'].includes(a) ? 'minus' : '';
+const badge = a => `<span class="aksi ${kelas(a)}">${esc(a)}</span>`;
+const nilai = v => v === '' ? '(kosong)' : v;
+const unik = k => [...new Set(LOG.map(l => l[k]))].sort();
+const pesan = (j, p, t = '') => `<div class="pesan"><strong>${j}</strong><p>${p}</p>${t}</div>`;
+const keadaan = apa => ({
+  muat: () => pesan(`Memuat ${apa}…`, 'Mengambil data terbaru dari server.'),
+  gagal: () => pesan(`Gagal memuat ${apa}`, 'Server tidak merespons. Data yang tersimpan tidak terpengaruh.', '<button class="tbl" data-a="ulang">Muat ulang</button>'),
+  kosong: () => pesan(`Belum ada ${apa}`, apa === 'catatan' ? 'Catatan muncul setelah dokumen dibuat, diubah, atau diproses.' : 'Data muncul setelah dokumen pertama dibuat.')
+}[S.keadaan]);
+
+function hasilSaring() {
+  const f = S.f, q = f.q.trim().toLowerCase();
+  return LOG.filter(l => (!S.ref || l.ref === S.ref) && (!f.modul || l.modul === f.modul) && (!f.aksi || l.aksi === f.aksi) && (!q || (l.ref + ' ' + l.ket).toLowerCase().includes(q)))
+    .sort((a, b) => b.waktu.localeCompare(a.waktu) || b.id - a.id);
+}
+
+function daftarLog() {
+  if (keadaan('catatan')) return keadaan('catatan')();
+  const semua = hasilSaring(), akhir = Math.max(1, Math.ceil(semua.length / S.per));
+  S.hal = Math.min(S.hal, akhir);
+  if (!semua.length) return pesan('Tidak ada catatan yang cocok', 'Ubah kata kunci atau filternya.', '<button class="tbl" data-a="reset">Hapus filter</button>');
+  const mulai = (S.hal - 1) * S.per;
+  return `<table class="daftar"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Modul</th><th>Aksi</th><th>Nomor data</th><th>Perubahan</th><th>Detail</th></tr></thead><tbody>${
+    semua.slice(mulai, mulai + S.per).map(l => { const [d, j] = tgl(l.waktu); return `<tr>
+      <td data-l="Waktu" class="waktu"><div>${d}<small>${j} WIB</small></div></td><td data-l="Pengguna">${esc(l.user)}</td><td data-l="Modul">${esc(l.modul)}</td>
+      <td data-l="Aksi"><div>${badge(l.aksi)}</div></td><td data-l="Nomor data">${esc(l.ref)}</td>
+      <td data-l="Perubahan"><div>${l.ubah.slice(0, 2).map(u => `<div class="ubah">${esc(u[1])}: <span class="lama">${esc(nilai(u[2]))}</span> menjadi <span class="baru">${esc(nilai(u[3]))}</span></div>`).join('')}${l.ubah.length > 2 ? `<small>${l.ubah.length - 2} perubahan lain di Detail</small>` : ''}</div></td>
+      <td data-l="Detail"><div><button class="tbl" data-a="detail" data-id="${l.id}" aria-label="Detail ${esc(l.aksi)} ${esc(l.ref)}">Detail</button></div></td></tr>`; }).join('')}</tbody></table>
+    <div class="kaki"><span role="status">${mulai + 1} sampai ${Math.min(mulai + S.per, semua.length)} dari ${semua.length} catatan</span>
+      <div><button class="tbl" data-a="hal" data-n="-1" ${S.hal === 1 ? 'disabled' : ''}>Sebelumnya</button><span>Halaman ${S.hal} dari ${akhir}</span><button class="tbl" data-a="hal" data-n="1" ${S.hal === akhir ? 'disabled' : ''}>Berikutnya</button></div></div>`;
+}
+
+const pilih = (k, label, semua) => `<label>${label}<select data-f="${k}"><option value="">${semua}</option>${unik(k).map(v => `<option ${S.f[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+
+function layarLog() {
+  if (!S.hak) return `<h1>Activity Log</h1><div class="kartu">${pesan('Anda tidak punya akses ke Activity Log', 'Minta izin Activity_Log.View ke admin aplikasi bila Anda membutuhkannya.', '<a href="#lab">Buka Master Lab</a>')}</div>`;
+  return `<h1>Activity Log</h1><p class="intro">Perubahan data master, terbaru di atas.</p>
+    <div class="kartu">${S.ref ? `<div class="lingkup"><span>Riwayat <strong>${esc(S.ref)}</strong></span><a href="#log">Tampilkan semua catatan</a></div>` : ''}
+    <form class="saring"><label class="cari">Cari nomor data atau keterangan<input type="search" data-f="q" maxlength="100" value="${esc(S.f.q)}"></label>
+      ${pilih('modul', 'Modul', 'Semua modul')}${pilih('aksi', 'Aksi', 'Semua aksi')}<button type="button" class="tbl" data-a="reset">Hapus filter</button></form>
+    <div id="daftar">${daftarLog()}</div></div>`;
+}
+
+function layarDokumen() {
+  const L = LAYAR[S.layar], contoh = S.layar === 'produk';
+  const isi = keadaan('data') ? keadaan('data')() : !L.baris.length ? pesan('Belum ada data', 'Data yang dihapus tetap bisa dilihat isinya di Activity Log.', S.hak ? '<a href="#log">Buka Activity Log</a>' : '') : `<table class="daftar"><thead><tr>${L.kolom.map((k, i) => `<th${i === 2 ? ' class="angka"' : ''}>${k}</th>`).join('')}${S.hak || contoh ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${
+    L.baris.map(r => `<tr>${r.map((v, i) => `<td data-l="${L.kolom[i]}"${i === 2 ? ' class="angka"' : ''}>${esc(v)}</td>`).join('')}${S.hak || contoh ? `<td data-l="Aksi"><div class="tombol">${contoh && r[3] === 'Aktif' ? `<button class="tbl" data-a="hapus" data-ref="${esc(r[0])}" aria-label="Hapus ${esc(r[0])}">Hapus</button>` : ''}${S.hak ? `<button class="tbl" data-a="riwayat" data-ref="${esc(r[0])}" aria-label="Riwayat ${esc(r[0])}">Riwayat</button>` : ''}</div></td>` : ''}</tr>`).join('')}</tbody></table>`;
+  return `<h1>${L.j}</h1><p class="intro">${contoh ? 'Coba setel Penyimpanan log ke Gagal di bilah atas, lalu hapus produk. Produk tidak terhapus.' : 'Tombol Riwayat membuka semua perubahan data itu.'}</p>
+    ${S.hasil ? `<div class="hasil ${S.hasil[0]}" role="${S.hasil[0] === 'ok' ? 'status' : 'alert'}">${esc(S.hasil[1])}</div>` : ''}
+    <div class="kartu">${isi}</div>`;
+}
+
+function gambar() {
+  const menu = Object.entries(LAYAR).map(([k, l]) => [k, l.j]).concat(S.hak ? [['log', 'Activity Log']] : []);
+  $('#nav').innerHTML = menu.map(m => `<a href="#${m[0]}" ${S.layar === m[0] ? 'aria-current="page"' : ''}>${m[1]}</a>`).join('');
+  $('#main').innerHTML = S.layar === 'log' ? layarLog() : layarDokumen();
+}
+
+function detail(id) {
+  const l = LOG[id], [d, j] = tgl(l.waktu);
+  $('#dlg').innerHTML = `<header><h2 id="dlg-j">${esc(l.aksi)} ${esc(l.ref)}</h2></header><div class="isi">
+    <dl><dt>Waktu</dt><dd>${d} ${j} WIB</dd><dt>Pengguna</dt><dd>${esc(l.user)}</dd><dt>Alamat IP</dt><dd>[alamat IP]</dd><dt>Modul</dt><dd>${esc(l.modul)}</dd><dt>Keterangan</dt><dd>${esc(l.ket)}</dd></dl>
+    ${Object.entries(KELOMPOK).map(([k, judul]) => { const u = l.ubah.filter(x => x[0] === k); return u.length ? `<h3>${judul}</h3><table><thead><tr><th>Field</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>${
+      u.map(x => `<tr><td>${esc(x[1])}</td><td><span class="lama">${esc(nilai(x[2]))}</span></td><td><span class="baru">${esc(nilai(x[3]))}</span></td></tr>`).join('')}</tbody></table>` : ''; }).join('')}</div>
+    <div class="tutup"><button class="tbl utama" data-a="tutup">Tutup</button></div>`;
+  $('#dlg').showModal();
+}
+
+function hapus(ref) {
+  if (!S.log) {
+    S.hasil = ['gagal', `${ref} belum dihapus karena catatan aktivitas gagal ditulis. Silakan coba lagi.`];
+  } else {
+    const nama = LAYAR.produk.baris.find(r => r[0] === ref)[1];
+    LAYAR.produk.baris = LAYAR.produk.baris.filter(r => r[0] !== ref);
+    LOG.push({ id: LOG.length, waktu: '2026-12-24 10:00', user: AD, modul: 'Master Produk', aksi: 'Hapus', ref, ket: 'Produk dihapus', ubah: [['d', 'Nama produk', nama, '']] });
+    S.hasil = ['ok', `${ref} dihapus. Isinya tersimpan di Activity Log.`];
+  }
+  gambar();
+}
+
+function rute() {
+  const [layar, ref] = location.hash.slice(1).split('?ref=');
+  S.layar = layar === 'log' || LAYAR[layar] ? layar : 'lab';
+  S.ref = ref ? decodeURIComponent(ref) : '';
+  S.f = kosongF(); S.hal = 1; S.hasil = null;
+  gambar();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const a = t.dataset.a;
+  if (a === 'detail') detail(+t.dataset.id);
+  if (a === 'tutup') $('#dlg').close();
+  if (a === 'hapus') hapus(t.dataset.ref);
+  if (a === 'riwayat') location.hash = 'log?ref=' + encodeURIComponent(t.dataset.ref);
+  if (a === 'reset') { S.f = kosongF(); S.hal = 1; gambar(); }
+  if (a === 'hal') { S.hal += +t.dataset.n; $('#daftar').innerHTML = daftarLog(); }
+  if (a === 'ulang') { S.keadaan = $('#p-keadaan').value = 'normal'; gambar(); }
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset.f; if (!k) return;
+  S.f[k] = e.target.value; S.hal = 1; $('#daftar').innerHTML = daftarLog();
+});
+document.addEventListener('submit', e => e.preventDefault());
+$('#p-hak').addEventListener('change', e => { S.hak = e.target.value === '1'; gambar(); });
+$('#p-log').addEventListener('change', e => { S.log = e.target.value === '1'; });
+$('#p-keadaan').addEventListener('change', e => { S.keadaan = e.target.value; gambar(); });
+addEventListener('hashchange', rute);
+rute();
+</script>
+</body>
+</html>

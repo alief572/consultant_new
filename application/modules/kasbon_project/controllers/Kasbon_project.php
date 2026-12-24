@@ -1326,6 +1326,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_project_header', $item->id);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -1530,6 +1531,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_project_header', $item->id);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -1735,6 +1737,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_project_header', $item->id);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -1938,6 +1941,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_project_header', $item->id);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2141,6 +2145,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_project_header', $item->id);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2267,6 +2272,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_req_ovb_akomodasi_header', $item['id_request_ovb']);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2397,6 +2403,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_req_ovb_others_header', $item['id_request_ovb']);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2527,6 +2534,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_req_ovb_lab_header', $item['id_request_ovb']);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2657,6 +2665,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_req_ovb_subcont_tenaga_ahli_header', $item['id_request_ovb']);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2787,6 +2796,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_req_ovb_subcont_perusahaan_header', $item['id_request_ovb']);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -2914,6 +2924,7 @@ class Kasbon_project extends Admin_Controller
                 ';
             }
 
+            $option .= log_menu_riwayat('kons_tr_kasbon_req_ovb_subcont_header', $item['id_request_ovb']);
             $option .= '</div>';
 
             if ($view == 'view') {
@@ -5444,6 +5455,8 @@ class Kasbon_project extends Admin_Controller
             exit;
         }
 
+        log_perubahan('Pengajuan', 'Tambah', 'Pengajuan Subcont ditambahkan', 'kasbon', $id_header);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -5503,6 +5516,8 @@ class Kasbon_project extends Admin_Controller
         // }
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('kasbon', $post['id']);
 
         $reset_kasbon_subcont = $this->db->delete('kons_tr_kasbon_project_subcont', ['id_header' => $post['id']]);
 
@@ -5630,6 +5645,8 @@ class Kasbon_project extends Admin_Controller
 
             $update_header = $this->db->update('kons_tr_kasbon_project_header', array('grand_total' => $total_subcont), array('id' => $post['id']));
         }
+
+        log_perubahan('Pengajuan', 'Ubah', 'Pengajuan Subcont diubah', 'kasbon', $post['id'], $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -5785,6 +5802,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->_upload_bukti_penggunaan($id);
 
+        log_perubahan('Pengajuan', 'Tambah', 'Pengajuan Akomodasi ditambahkan', 'kasbon', $id);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -5848,6 +5867,8 @@ class Kasbon_project extends Admin_Controller
 
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('kasbon', $post['id_header']);
 
         $id = $this->Kasbon_project_model->generate_id_kasbon_project($post['metode_pembayaran']);
 
@@ -5948,6 +5969,8 @@ class Kasbon_project extends Admin_Controller
         }
 
         $this->_upload_bukti_penggunaan($post['id_header']);
+
+        log_perubahan('Pengajuan', 'Ubah', 'Pengajuan Akomodasi diubah', 'kasbon', $post['id_header'], $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -6096,6 +6119,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->_upload_bukti_penggunaan($id);
 
+        log_perubahan('Pengajuan', 'Tambah', 'Pengajuan Others ditambahkan', 'kasbon', $id);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -6223,6 +6248,8 @@ class Kasbon_project extends Admin_Controller
         }
 
         $this->_upload_bukti_penggunaan($id);
+
+        log_perubahan('Pengajuan', 'Tambah', 'Pengajuan Lab ditambahkan', 'kasbon', $id);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -6352,6 +6379,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->_upload_bukti_penggunaan($id);
 
+        log_perubahan('Pengajuan', 'Tambah', 'Pengajuan Subcont Tenaga Ahli ditambahkan', 'kasbon', $id);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -6479,6 +6508,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->_upload_bukti_penggunaan($id);
 
+        log_perubahan('Pengajuan', 'Tambah', 'Pengajuan Subcont Perusahaan ditambahkan', 'kasbon', $id);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -6546,6 +6577,8 @@ class Kasbon_project extends Admin_Controller
         }
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('kasbon', $post['id_header']);
 
         $id = $post['id_header'];
 
@@ -6631,6 +6664,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->_upload_bukti_penggunaan($id);
 
+        log_perubahan('Pengajuan', 'Ubah', 'Pengajuan Others diubah', 'kasbon', $post['id_header'], $log_lama);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -6682,6 +6717,8 @@ class Kasbon_project extends Admin_Controller
         }
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('kasbon', $post['id_header']);
 
         $id = $post['id_header'];
 
@@ -6767,6 +6804,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->_upload_bukti_penggunaan($id);
 
+        log_perubahan('Pengajuan', 'Ubah', 'Pengajuan Lab diubah', 'kasbon', $post['id_header'], $log_lama);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -6818,6 +6857,8 @@ class Kasbon_project extends Admin_Controller
         }
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('kasbon', $post['id_header']);
 
         $id = $post['id_header'];
 
@@ -6903,6 +6944,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->_upload_bukti_penggunaan($id);
 
+        log_perubahan('Pengajuan', 'Ubah', 'Pengajuan Subcont Tenaga Ahli diubah', 'kasbon', $post['id_header'], $log_lama);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -6954,6 +6997,8 @@ class Kasbon_project extends Admin_Controller
         }
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('kasbon', $post['id_header']);
 
         $id = $post['id_header'];
 
@@ -7039,6 +7084,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->_upload_bukti_penggunaan($id);
 
+        log_perubahan('Pengajuan', 'Ubah', 'Pengajuan Subcont Perusahaan diubah', 'kasbon', $post['id_header'], $log_lama);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -7076,6 +7123,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_start();
 
+        $log_lama = log_snapshot('kasbon', $id);
+
         // Soft delete header
         $this->db->where('id', $id);
         $this->db->update('kons_tr_kasbon_project_header', [
@@ -7089,6 +7138,8 @@ class Kasbon_project extends Admin_Controller
             'deleted_at' => $now,
             'deleted_by' => $user_id
         ]);
+
+        log_perubahan('Pengajuan', 'Hapus', 'Pengajuan Subcont dihapus', 'kasbon', $id, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7122,6 +7173,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_start();
 
+        $log_lama = log_snapshot('kasbon', $id);
+
         // Soft delete header
         $this->db->where('id', $id);
         $this->db->update('kons_tr_kasbon_project_header', [
@@ -7135,6 +7188,8 @@ class Kasbon_project extends Admin_Controller
             'deleted_at' => $now,
             'deleted_by' => $user_id
         ]);
+
+        log_perubahan('Pengajuan', 'Hapus', 'Pengajuan Akomodasi dihapus', 'kasbon', $id, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7168,6 +7223,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_start();
 
+        $log_lama = log_snapshot('kasbon', $id);
+
         // Soft delete header
         $this->db->where('id', $id);
         $this->db->update('kons_tr_kasbon_project_header', [
@@ -7181,6 +7238,8 @@ class Kasbon_project extends Admin_Controller
             'deleted_at' => $now,
             'deleted_by' => $user_id
         ]);
+
+        log_perubahan('Pengajuan', 'Hapus', 'Pengajuan Others dihapus', 'kasbon', $id, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7214,6 +7273,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_start();
 
+        $log_lama = log_snapshot('kasbon', $id);
+
         // Soft delete header
         $this->db->where('id', $id);
         $this->db->update('kons_tr_kasbon_project_header', [
@@ -7227,6 +7288,8 @@ class Kasbon_project extends Admin_Controller
             'deleted_at' => $now,
             'deleted_by' => $user_id
         ]);
+
+        log_perubahan('Pengajuan', 'Hapus', 'Pengajuan Lab dihapus', 'kasbon', $id, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7260,6 +7323,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_start();
 
+        $log_lama = log_snapshot('kasbon', $id);
+
         // Soft delete header
         $this->db->where('id', $id);
         $this->db->update('kons_tr_kasbon_project_header', [
@@ -7273,6 +7338,8 @@ class Kasbon_project extends Admin_Controller
             'deleted_at' => $now,
             'deleted_by' => $user_id
         ]);
+
+        log_perubahan('Pengajuan', 'Hapus', 'Pengajuan Subcont Tenaga Ahli dihapus', 'kasbon', $id, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7306,6 +7373,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_start();
 
+        $log_lama = log_snapshot('kasbon', $id);
+
         // Soft delete header
         $this->db->where('id', $id);
         $this->db->update('kons_tr_kasbon_project_header', [
@@ -7319,6 +7388,8 @@ class Kasbon_project extends Admin_Controller
             'deleted_at' => $now,
             'deleted_by' => $user_id
         ]);
+
+        log_perubahan('Pengajuan', 'Hapus', 'Pengajuan Subcont Perusahaan dihapus', 'kasbon', $id, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7723,6 +7794,8 @@ class Kasbon_project extends Admin_Controller
             }
         }
 
+        log_perubahan('Pengajuan', 'Ajukan', 'Overbudget Akomodasi diajukan', 'overbudget', $id_request_ovb);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -7747,6 +7820,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('overbudget', $id_request_ovb);
+
         $del_request_ovb_header = $this->db->delete('kons_tr_kasbon_req_ovb_akomodasi_header', ['id_request_ovb' => $id_request_ovb]);
         if (!$del_request_ovb_header) {
             $this->db->trans_rollback();
@@ -7762,6 +7837,8 @@ class Kasbon_project extends Admin_Controller
             print_r($this->db->error($del_request_ovb_detail));
             exit;
         }
+
+        log_perubahan('Pengajuan', 'Hapus', 'Overbudget Akomodasi dihapus', 'overbudget', $id_request_ovb, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7787,6 +7864,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('overbudget', $id_request_ovb);
+
         $del_request_ovb_header = $this->db->delete('kons_tr_kasbon_req_ovb_subcont_header', ['id_request_ovb' => $id_request_ovb]);
         if (!$del_request_ovb_header) {
             $this->db->trans_rollback();
@@ -7802,6 +7881,8 @@ class Kasbon_project extends Admin_Controller
             print_r($this->db->error($del_request_ovb_detail));
             exit;
         }
+
+        log_perubahan('Pengajuan', 'Hapus', 'Overbudget Subcont dihapus', 'overbudget', $id_request_ovb, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7827,6 +7908,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('overbudget', $id_request_ovb);
+
         $del_request_ovb_header = $this->db->delete('kons_tr_kasbon_req_ovb_others_header', ['id_request_ovb' => $id_request_ovb]);
         if (!$del_request_ovb_header) {
             $this->db->trans_rollback();
@@ -7842,6 +7925,8 @@ class Kasbon_project extends Admin_Controller
             print_r($this->db->error($del_request_ovb_detail));
             exit;
         }
+
+        log_perubahan('Pengajuan', 'Hapus', 'Overbudget Others dihapus', 'overbudget', $id_request_ovb, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7867,6 +7952,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('overbudget', $id_request_ovb);
+
         $del_request_ovb_header = $this->db->delete('kons_tr_kasbon_req_ovb_lab_header', ['id_request_ovb' => $id_request_ovb]);
         if (!$del_request_ovb_header) {
             $this->db->trans_rollback();
@@ -7882,6 +7969,8 @@ class Kasbon_project extends Admin_Controller
             print_r($this->db->error($del_request_ovb_detail));
             exit;
         }
+
+        log_perubahan('Pengajuan', 'Hapus', 'Overbudget Lab dihapus', 'overbudget', $id_request_ovb, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7907,6 +7996,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('overbudget', $id_request_ovb);
+
         $del_request_ovb_header = $this->db->delete('kons_tr_kasbon_req_ovb_subcont_tenaga_ahli_header', ['id_request_ovb' => $id_request_ovb]);
         if (!$del_request_ovb_header) {
             $this->db->trans_rollback();
@@ -7922,6 +8013,8 @@ class Kasbon_project extends Admin_Controller
             print_r($this->db->error($del_request_ovb_detail));
             exit;
         }
+
+        log_perubahan('Pengajuan', 'Hapus', 'Overbudget Subcont Tenaga Ahli dihapus', 'overbudget', $id_request_ovb, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7947,6 +8040,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('overbudget', $id_request_ovb);
+
         $app_request_ovb_header = $this->db->update('kons_tr_kasbon_req_ovb_akomodasi_header', ['sts' => 1], ['id_request_ovb' => $id_request_ovb]);
         if (!$app_request_ovb_header) {
             $this->db->trans_rollback();
@@ -7954,6 +8049,8 @@ class Kasbon_project extends Admin_Controller
             print_r($this->db->error($app_request_ovb_header));
             exit;
         }
+
+        log_perubahan('Pengajuan', 'Setujui', 'Overbudget disetujui', 'overbudget', $id_request_ovb, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -7987,7 +8084,9 @@ class Kasbon_project extends Admin_Controller
         $this->db->where('a.sts', null);
         $get_kasbon_header = $this->db->get()->result();
 
+        $log_lama = [];
         foreach ($get_kasbon_header as $item) {
+            $log_lama[$item->id_header] = log_snapshot('kasbon', $item->id_header);
             $data_insert[] = [
                 'id_spk_budgeting' => $id_spk_budgeting,
                 'id_kasbon' => $item->id_header,
@@ -8005,6 +8104,10 @@ class Kasbon_project extends Admin_Controller
         }
 
         $update_kasbon_header = $this->db->update('kons_tr_kasbon_project_header', ['sts_reject' => null, 'sts_reject_manage' => null, 'reject_reason' => null], ['id_spk_budgeting' => $id_spk_budgeting, 'sts' => null]);
+
+        foreach ($log_lama as $id_kasbon => $lama) {
+            log_perubahan('Pengajuan', 'Ajukan', 'Diajukan untuk approval', 'kasbon', $id_kasbon, $lama);
+        }
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -8030,6 +8133,8 @@ class Kasbon_project extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('kasbon', $post['id']);
+
         $update_req = $this->db->update('kons_tr_kasbon_project_header', ['sts_req' => 1], ['id' => $post['id']]);
         if (!$update_req) {
             $this->db->trans_rollback();
@@ -8037,6 +8142,8 @@ class Kasbon_project extends Admin_Controller
             print_r($this->db->error($update_req));
             exit;
         }
+
+        log_perubahan('Pengajuan', 'Ajukan', 'Diajukan untuk approval', 'kasbon', $post['id'], $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -8140,6 +8247,8 @@ class Kasbon_project extends Admin_Controller
                 exit;
             }
         }
+
+        log_perubahan('Pengajuan', 'Ajukan', 'Overbudget Subcont diajukan', 'overbudget', $id_request_ovb);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -8324,6 +8433,8 @@ class Kasbon_project extends Admin_Controller
             }
         }
 
+        log_perubahan('Pengajuan', 'Ajukan', 'Overbudget Others diajukan', 'overbudget', $id_request_ovb);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -8402,6 +8513,8 @@ class Kasbon_project extends Admin_Controller
                 exit;
             }
         }
+
+        log_perubahan('Pengajuan', 'Ajukan', 'Overbudget Lab diajukan', 'overbudget', $id_request_ovb);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -8482,6 +8595,8 @@ class Kasbon_project extends Admin_Controller
             }
         }
 
+        log_perubahan('Pengajuan', 'Ajukan', 'Overbudget Subcont Tenaga Ahli diajukan', 'overbudget', $id_request_ovb);
+
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
@@ -8560,6 +8675,8 @@ class Kasbon_project extends Admin_Controller
                 exit;
             }
         }
+
+        log_perubahan('Pengajuan', 'Ajukan', 'Overbudget Subcont Perusahaan diajukan', 'overbudget', $id_request_ovb);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -8829,11 +8946,17 @@ class Kasbon_project extends Admin_Controller
 
         $get_data = $this->db->get_where('kons_tr_kasbon_project_bukti_penggunaan', ['id' => $id])->row();
         if (!empty($get_data)) {
-            if (file_exists('./' . $get_data->upload_file) && is_file('./' . $get_data->upload_file)) {
-                unlink('./' . $get_data->upload_file);
-            }
-            $del = $this->db->delete('kons_tr_kasbon_project_bukti_penggunaan', ['id' => $id]);
+            $this->db->trans_begin();
+            $log_lama = log_snapshot('kasbon', $get_data->id_header_kasbon);
+            $this->db->delete('kons_tr_kasbon_project_bukti_penggunaan', ['id' => $id]);
+            log_perubahan('Pengajuan', 'Ubah', 'Bukti penggunaan dihapus', 'kasbon', $get_data->id_header_kasbon, $log_lama);
+
+            $del = $this->db->trans_status();
+            $del ? $this->db->trans_commit() : $this->db->trans_rollback();
             if ($del) {
+                if (file_exists('./' . $get_data->upload_file) && is_file('./' . $get_data->upload_file)) {
+                    unlink('./' . $get_data->upload_file);
+                }
                 echo json_encode(['status' => 1, 'pesan' => 'File bukti berhasil dihapus !']);
             } else {
                 echo json_encode(['status' => 0, 'pesan' => 'Gagal menghapus file bukti !']);

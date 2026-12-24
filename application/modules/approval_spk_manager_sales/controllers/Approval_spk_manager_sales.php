@@ -550,6 +550,7 @@ class Approval_spk_manager_sales extends Admin_Controller
                 ';
                 }
             }
+            $option .= log_butir_riwayat('kons_tr_spk_penawaran', $item->id_spk_penawaran);
             $option .= '</ul>';
 
             $nm_marketing = $item->nm_sales;
@@ -616,6 +617,8 @@ class Approval_spk_manager_sales extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
+
         $data_arr = [];
 
         $data_arr = [
@@ -640,6 +643,10 @@ class Approval_spk_manager_sales extends Admin_Controller
 
             print_r($this->db->last_query());
             exit;
+        }
+
+        if (!empty($data_arr)) {
+            log_perubahan('Appr SPK Manager Sales', 'Tolak', 'SPK ditolak Manager Sales', 'spk', $id_spk_penawaran, $log_lama);
         }
 
         if ($this->db->trans_status() === false || empty($data_arr)) {
@@ -671,6 +678,8 @@ class Approval_spk_manager_sales extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('spk', $id_spk_penawaran);
+
         $data_arr = [
             'isu_khusus' => $post['isu_khusus'],
             'approval_manager_sales' => 1,
@@ -682,6 +691,10 @@ class Approval_spk_manager_sales extends Admin_Controller
 
         if (!empty($data_arr)) {
             $update_approve_spk = $this->db->update('kons_tr_spk_penawaran', $data_arr, ['id_spk_penawaran' => $id_spk_penawaran]);
+        }
+
+        if (!empty($data_arr)) {
+            log_perubahan('Appr SPK Manager Sales', 'Setujui', 'SPK disetujui Manager Sales', 'spk', $id_spk_penawaran, $log_lama);
         }
 
         if ($this->db->trans_status() === false || empty($data_arr)) {

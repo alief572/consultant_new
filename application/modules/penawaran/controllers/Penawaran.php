@@ -440,6 +440,7 @@ class Penawaran extends Admin_Controller
                         </a>
                     </li>
             ';
+            $option .= log_butir_riwayat('kons_tr_penawaran', $item->id_quotation);
             $option .= '</ul></div>';
 
             $hasil[] = [
@@ -969,6 +970,8 @@ class Penawaran extends Admin_Controller
                 }
             }
 
+            log_perubahan('Penawaran', 'Tambah', 'Penawaran dibuat', 'penawaran', $id_penawaran);
+
             if ($this->db->trans_status() === false) {
                 throw new Exception('Database transaction failed.');
             }
@@ -994,12 +997,16 @@ class Penawaran extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('penawaran', $id_penawaran);
+
         $this->db->delete('kons_tr_penawaran_subcont_perusahaan', ['id_penawaran' => $id_penawaran]);
         $this->db->delete('kons_tr_penawaran_subcont_tenaga_ahli', ['id_penawaran' => $id_penawaran]);
         $this->db->delete('kons_tr_penawaran_others', ['id_penawaran' => $id_penawaran]);
         $this->db->delete('kons_tr_penawaran_aktifitas', ['id_penawaran' => $id_penawaran]);
         $this->db->delete('kons_tr_penawaran_akomodasi', ['id_penawaran' => $id_penawaran]);
         $this->db->delete('kons_tr_penawaran', ['id_quotation' => $id_penawaran]);
+
+        log_perubahan('Penawaran', 'Hapus', 'Penawaran dihapus', 'penawaran', $id_penawaran, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -1024,6 +1031,7 @@ class Penawaran extends Admin_Controller
 
         try {
             $id_penawaran = $post['id_penawaran'];
+            $log_lama = log_snapshot('penawaran', $id_penawaran);
 
             // 1. Delete existing details
             $tables_to_delete = [
@@ -1245,6 +1253,8 @@ class Penawaran extends Admin_Controller
             }
 
             // 7. Verify Transaction Status and Commit
+            log_perubahan('Penawaran', 'Ubah', 'Penawaran direvisi', 'penawaran', $id_penawaran, $log_lama);
+
             if ($this->db->trans_status() === false) {
                 throw new Exception("Transaction status failed");
             }
@@ -1272,7 +1282,9 @@ class Penawaran extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('penawaran', $id_penawaran);
         $this->db->update('kons_tr_penawaran', ['sts_deal' => 1], ['id_quotation' => $id_penawaran]);
+        log_perubahan('Penawaran', 'Setujui', 'Penawaran ditandai Deal', 'penawaran', $id_penawaran, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -1478,6 +1490,12 @@ class Penawaran extends Admin_Controller
                 $this->db->insert_batch('kons_tr_detail_penawaran_non_konsultasi', $arr_detail);
             }
 
+            log_perubahan('Penawaran', 'Tambah', 'Penawaran non konsultasi dibuat', 'penawaran_non', $id_penawaran);
+
+            if ($this->db->trans_status() === false) {
+                throw new Exception('Gagal menyimpan, silakan coba lagi.');
+            }
+
             $this->db->trans_commit();
 
             $this->output->set_status_header(200);
@@ -1584,7 +1602,14 @@ class Penawaran extends Admin_Controller
                 'updated_date' => date('Y-m-d H:i:s')
             ];
 
+            $log_lama = log_snapshot('penawaran_non', $post['id_penawaran']);
             $update_penawaran_non_kons = $this->db->update('kons_tr_penawaran_non_konsultasi', $arr_update, ['id_penawaran' => $post['id_penawaran']]);
+
+            log_perubahan('Penawaran', 'Ubah', 'Penawaran non konsultasi diubah', 'penawaran_non', $post['id_penawaran'], $log_lama);
+
+            if ($this->db->trans_status() === false) {
+                throw new Exception('Gagal menyimpan, silakan coba lagi.');
+            }
 
             $this->db->trans_commit();
 
@@ -1743,6 +1768,7 @@ class Penawaran extends Admin_Controller
             ';
         }
 
+        $action .= log_butir_riwayat('kons_tr_penawaran_non_konsultasi', $item->id_penawaran);
         $action .= '</ul></div>';
 
         return $action;
@@ -1786,7 +1812,14 @@ class Penawaran extends Admin_Controller
                 'deleted_date' => date('Y-m-d H:i:s')
             ];
 
+            $log_lama = log_snapshot('penawaran_non', $id_penawaran);
             $update_penawaran_non_kons = $this->db->update('kons_tr_penawaran_non_konsultasi', $arr_update, ['id_penawaran' => $id_penawaran]);
+
+            log_perubahan('Penawaran', 'Hapus', 'Penawaran non konsultasi dihapus', 'penawaran_non', $id_penawaran, $log_lama);
+
+            if ($this->db->trans_status() === false) {
+                throw new Exception('Gagal menyimpan, silakan coba lagi.');
+            }
 
             $this->db->trans_commit();
 
@@ -1866,7 +1899,9 @@ class Penawaran extends Admin_Controller
             }
             // --- PROSES UPLOAD SELESAI ---
 
+            $log_lama = log_snapshot('penawaran_non', $post['id_penawaran']);
             $this->db->update('kons_tr_penawaran_non_konsultasi', $arr_deal, ['id_penawaran' => $post['id_penawaran']]);
+            log_perubahan('Penawaran', 'Setujui', 'Penawaran non konsultasi ditandai Deal', 'penawaran_non', $post['id_penawaran'], $log_lama);
 
             if ($this->db->trans_status() === FALSE) {
                 $this->db->trans_rollback();

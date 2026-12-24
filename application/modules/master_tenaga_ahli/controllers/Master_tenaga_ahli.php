@@ -89,8 +89,11 @@ class Master_tenaga_ahli extends Admin_Controller
                 'input_by' => $this->auth->user_id(),
                 'input_date' => date('Y-m-d H:i:s')
             ]);
+            $id = $this->db->insert_id();
 
-            if ($this->db->trans_status() === false) {
+            $tercatat = write_log('Master Tenaga Ahli', 'Tambah', 'Tenaga ahli ditambahkan', ['new' => ['nm_biaya' => $post['nm_biaya'], 'no_coa' => $post['coa'], 'nm_coa' => $nm_coa]], 'kons_master_tenaga_ahli', $id, $post['nm_biaya']);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
 
                 $valid = 0;
@@ -102,18 +105,22 @@ class Master_tenaga_ahli extends Admin_Controller
                 $pesan = 'Saving data is success !';
             }
         } else {
+            $lama = $this->db->get_where('kons_master_tenaga_ahli', ['id' => $post['id']])->row_array();
+
             $this->db->update('kons_master_tenaga_ahli', [
                 'nm_biaya' => $post['nm_biaya'],
                 'tipe_biaya' => 1,
                 'no_coa' => $post['coa'],
                 'nm_coa' => $nm_coa,
-                'input_by' => $this->auth->user_id(),
-                'input_date' => date('Y-m-d H:i:s')
+                'updated_by' => $this->auth->user_id(),
+                'updated_date' => date('Y-m-d H:i:s')
             ], [
                 'id' => $post['id']
             ]);
 
-            if ($this->db->trans_status() === false) {
+            $tercatat = $lama && write_log('Master Tenaga Ahli', 'Ubah', 'Tenaga ahli diubah', ['old' => $lama, 'new' => ['nm_biaya' => $post['nm_biaya'], 'no_coa' => $post['coa'], 'nm_coa' => $nm_coa]], 'kons_master_tenaga_ahli', $post['id'], $post['nm_biaya']);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
                 $this->db->trans_rollback();
 
                 $valid = 0;
@@ -138,9 +145,14 @@ class Master_tenaga_ahli extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $lama = $this->db->get_where('kons_master_tenaga_ahli', ['id' => $id])->row_array();
+
         $this->db->update('kons_master_tenaga_ahli', ['deleted_by' => $this->auth->user_id(), 'deleted_date' => date('Y-m-d H:i:s')], ['id' => $id]);
 
-        if ($this->db->trans_status() === false) {
+        // tipe_biaya selalu 1 dan tidak ada di layar, jadi tidak ikut dicatat.
+        $tercatat = $lama && write_log('Master Tenaga Ahli', 'Hapus', 'Tenaga ahli dihapus', ['old' => array_diff_key($lama, ['tipe_biaya' => ''])], 'kons_master_tenaga_ahli', $id, $lama['nm_biaya']);
+
+        if (!$tercatat || $this->db->trans_status() === false) {
             $this->db->trans_rollback();
 
             $valid = 0;

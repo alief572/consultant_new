@@ -89,7 +89,7 @@ $autoload['drivers'] = array();
 |
 |	$autoload['helper'] = array('url', 'file');
 */
-$autoload['helper'] = array('url', 'form', 'language', 'json', 'expense_report');
+$autoload['helper'] = array('url', 'form', 'language', 'json', 'expense_report', 'activity_log');
 
 /*
 | -------------------------------------------------------------------

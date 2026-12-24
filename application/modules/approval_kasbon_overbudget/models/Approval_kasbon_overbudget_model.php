@@ -92,7 +92,8 @@ class Approval_kasbon_overbudget_model extends BF_Model
 
             $approval = '<button type="button" class="btn btn-sm btn-success approval" data-id="' . $item['id_request_ovb'] . '" data-tipe="' . $item['tipe'] . '" title="Approve Overbudget"><i class="fa fa-check"></i></button>';
 
-            $option = $view . ' ' . $approval;
+            $jenis_ovb = [1 => 'subcont', 'akomodasi', 'others', 'lab', 'subcont_tenaga_ahli', 'subcont_perusahaan'][$item['tipe']] ?? '';
+            $option = $view . ' ' . $approval . log_tombol_riwayat('kons_tr_kasbon_req_ovb_' . $jenis_ovb . '_header', $item['id_request_ovb']);
 
             $status = '<button type="button" class="btn btn-sm btn-primary">Waiting Approval</button>';
             if ($item['sts'] == 1) {

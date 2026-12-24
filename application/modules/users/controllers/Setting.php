@@ -49,7 +49,17 @@ class Setting extends Admin_Controller
                 $result = FALSE;
                 $sukses = 0;
                 foreach ($checked as $pid) {
+                    $this->db->trans_begin();
+                    $lama        = log_snapshot('user', $pid);
                     $result      = $this->users_model->delete($pid);
+                    $tercatat    = $result && $lama && log_perubahan('Users', 'Hapus', 'Akun dihapus', 'user', $pid, $lama);
+
+                    if (!$tercatat || $this->db->trans_status() === false) {
+                        $this->db->trans_rollback();
+                        $result = FALSE;
+                    } else {
+                        $this->db->trans_commit();
+                    }
 
                     if ($result) {
                         $keterangan = "SUKSES, hapus data user dengan ID : " . $pid;
@@ -70,7 +80,7 @@ class Setting extends Admin_Controller
                 }
 
                 if ($result) {
-                    $this->template->set_message(count($sukses) . ' ' . lang('users_del_success') . '.', 'success');
+                    $this->template->set_message($sukses . ' ' . lang('users_del_success') . '.', 'success');
                 } else {
                     $this->template->set_message(lang('users_del_fail') . $this->users_model->error, 'error');
                 }
@@ -269,12 +279,23 @@ class Setting extends Admin_Controller
             }
         }
 
+        $this->db->trans_begin();
+        $lama = log_snapshot('user_akses', $id_user);
+
         //Delete Fisrt All Previous user permission
         $result = $this->user_permissions_model->delete_where(array('id_user' => $id_user));
 
         //Insert New one
         if ($insert_data) {
             $result = $this->user_permissions_model->insert_batch($insert_data);
+        }
+
+        $tercatat = $lama && log_perubahan('Users', 'Ubah', 'Hak akses diubah', 'user_akses', $id_user, $lama);
+        if (!$tercatat || $this->db->trans_status() === false) {
+            $this->db->trans_rollback();
+            $result = FALSE;
+        } else {
+            $this->db->trans_commit();
         }
 
         if ($result === FALSE) {
@@ -413,6 +434,7 @@ class Setting extends Admin_Controller
                 'employee_id' => $employee_id
             );
 
+            $this->db->trans_begin();
             $result = $this->users_model->insert($data_insert);
 
             if ($result) {
@@ -429,8 +451,17 @@ class Setting extends Admin_Controller
                     $this->user_groups_model->insert($insert_group);
                 }
 
+                $tercatat = log_perubahan('Users', 'Tambah', 'Akun ditambahkan', 'user', $result, null, ['Kata sandi' => ['old' => '', 'new' => 'diisi']]);
+                if (!$tercatat || $this->db->trans_status() === false) {
+                    $this->db->trans_rollback();
+                    $this->template->set_message(lang('users_create_fail'), 'error');
+                    return FALSE;
+                }
+                $this->db->trans_commit();
+
                 return TRUE;
             } else {
+                $this->db->trans_rollback();
                 $this->template->set_message(lang('users_create_fail') . $this->users_model->error, 'error');
                 return FALSE;
             }
@@ -448,11 +479,24 @@ class Setting extends Admin_Controller
                 'department_id'    => $department_id,
                 'employee_id' => $employee_id
             );
-            if (isset($_POST['password'])) {
+            // Form edit selalu mengirim field password; yang kosong berarti tidak diganti.
+            $sandi_diganti = (string) $this->input->post('password') !== '';
+            if ($sandi_diganti) {
                 $data_insert['password'] = $password;
             }
 
+            $this->db->trans_begin();
+            $lama = log_snapshot('user', $id);
             $result = $this->users_model->update($id, $data_insert);
+            $tercatat = $result && $lama && log_perubahan('Users', 'Ubah', 'Akun diubah', 'user', $id, $lama,
+                $sandi_diganti ? ['Kata sandi' => ['old' => '', 'new' => 'diganti']] : []);
+
+            if (!$tercatat || $this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                $result = false;
+            } else {
+                $this->db->trans_commit();
+            }
 
             if ($result) {
                 return TRUE;

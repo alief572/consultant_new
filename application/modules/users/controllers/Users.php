@@ -76,7 +76,10 @@ class Users extends Front_Controller
         $secret = $ga->createSecret();
 
         // Simpan secret ke DB user
-        $this->db->update('users', ['ga_secret' => $secret], ['id_user' => $this->auth->user_id()]);
+        if (!$this->_simpan_2fa($this->auth->user_id(), $secret, '2FA diaktifkan', 'Diaktifkan')) {
+            $this->template->set_message('2FA gagal disimpan, silakan coba lagi.', 'danger');
+            redirect('users/profile');
+        }
         $user = $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
         $qrCodeUrl = $ga->getQRCodeGoogleUrl($user->nm_lengkap . '@CONSULTANT-ERP', $secret);
 
@@ -153,10 +156,32 @@ class Users extends Front_Controller
         }
 
         // Hapus secret 2FA dari database
-        $this->db->update('users', ['ga_secret' => null], ['id_user' => $user->id_user]);
+        if (!$this->_simpan_2fa($user->id_user, null, '2FA direset', 'Direset')) {
+            $this->template->set_message('2FA gagal direset, silakan coba lagi.', 'danger');
+            redirect('users/profile');
+        }
         $this->session->set_userdata('2fa_verified', false);
         $this->template->set_message('2FA telah berhasil direset. Silakan atur ulang 2FA Anda.', 'success');
         redirect('users/profile');
+    }
+
+    /** Kunci 2FA tidak pernah masuk log, hanya keterangan diaktifkan atau direset. */
+    private function _simpan_2fa($id_user, $secret, $keterangan, $sesudah)
+    {
+        $this->db->trans_begin();
+        $lama = $this->db->get_where('users', ['id_user' => $id_user])->row_array();
+        $this->db->update('users', ['ga_secret' => $secret], ['id_user' => $id_user]);
+        $tercatat = $lama && write_log('Users', 'Ubah', $keterangan, ['detail_changes' => [
+            '2FA' => ['old' => $lama['ga_secret'] ? 'Aktif' : 'Nonaktif', 'new' => $sesudah]
+        ]], 'users', $id_user, $lama['username']);
+
+        if (!$tercatat || $this->db->trans_status() === false) {
+            $this->db->trans_rollback();
+
+            return false;
+        }
+
+        return $this->db->trans_commit();
     }
 
     public function confirm_setup_2fa()

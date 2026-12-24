@@ -28,7 +28,7 @@
 			<th><?= lang('users_hp') ?></th>
 			<th><?= lang('users_st_aktif') ?></th>
 			<?php if($ENABLE_MANAGE) : ?>
-			<th width="80"></th>
+			<th width="100"></th>
 			<?php endif; ?>			
 		</tr>
 		</thead>
@@ -50,6 +50,10 @@
 			<?php if($record->id_user != 1) : ?>
 			&nbsp;|&nbsp;
 			<a class="text-black" href="<?= site_url('users/setting/permission/' . $record->id_user); ?>" data-toggle="tooltip" data-placement="left" title="Edit Hak Akses"><i class="fa fa-shield"></i></a>
+			<?php endif; ?>
+			<?php $url_riwayat = log_url_riwayat('users', $record->id_user); if ($url_riwayat !== '') : ?>
+			&nbsp;|&nbsp;
+			<a class="text-black" href="<?= html_escape($url_riwayat) ?>" data-toggle="tooltip" data-placement="left" title="Riwayat"><i class="fa fa-history"></i></a>
 			<?php endif; ?>
 			</td>
 			<?php endif; ?>

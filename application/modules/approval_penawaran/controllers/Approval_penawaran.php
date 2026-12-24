@@ -342,6 +342,7 @@ class Approval_penawaran extends Admin_Controller
                 ';
             }
 
+            $option .= log_butir_riwayat('kons_tr_penawaran', $item->id_quotation);
             $option .= '</ul>';
 
             // Get marketing name from HR database using separate connection
@@ -385,11 +386,15 @@ class Approval_penawaran extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('penawaran', $id_penawaran);
+
         $update_sts_penawaran = $this->db->update('kons_tr_penawaran', [
             'sts_quot' => 2,
             'approved_by' => $this->auth->user_id(),
             'approved_date' => date('Y-m-d H:i:s')
         ], ['id_quotation' => $id_penawaran]);
+
+        log_perubahan('Appr Penawaran', 'Setujui', 'Penawaran disetujui', 'penawaran', $id_penawaran, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -414,7 +419,11 @@ class Approval_penawaran extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('penawaran', $id_penawaran);
+
         $update_sts_penawaran = $this->db->update('kons_tr_penawaran', ['sts_quot' => 0, 'reject_reason' => $reject_reason], ['id_quotation' => $id_penawaran]);
+
+        log_perubahan('Appr Penawaran', 'Tolak', 'Penawaran ditolak', 'penawaran', $id_penawaran, $log_lama);
 
         if ($this->db->trans_status() === false) {
             $this->db->trans_rollback();
@@ -449,7 +458,7 @@ class Approval_penawaran extends Admin_Controller
             $btn_approve = '';
         }
 
-        return $btn_approve;
+        return $btn_approve . log_tombol_riwayat('kons_tr_penawaran_non_konsultasi', $item->id_penawaran);
     }
 
     public function approval_non_kons($id_penawaran)
@@ -484,6 +493,8 @@ class Approval_penawaran extends Admin_Controller
 
         $this->db->trans_begin();
 
+        $log_lama = log_snapshot('penawaran_non', $post['id_penawaran']);
+
         try {
             $arr_update = [
                 'sts_quot' => '2',
@@ -491,6 +502,12 @@ class Approval_penawaran extends Admin_Controller
             ];
 
             $this->db->update('kons_tr_penawaran_non_konsultasi', $arr_update, ['id_penawaran' => $post['id_penawaran']]);
+
+            log_perubahan('Appr Penawaran', 'Tolak', 'Penawaran non konsultasi ditolak', 'penawaran_non', $post['id_penawaran'], $log_lama);
+
+            if ($this->db->trans_status() === false) {
+                throw new Exception('Gagal menyimpan, silakan coba lagi.');
+            }
 
             $this->db->trans_commit();
 
@@ -514,6 +531,8 @@ class Approval_penawaran extends Admin_Controller
         $post = $this->input->post();
 
         $this->db->trans_begin();
+
+        $log_lama = log_snapshot('penawaran_non', $post['id_penawaran']);
         try {
             $arr_update = [
                 'sts_quot' => '1',
@@ -523,6 +542,12 @@ class Approval_penawaran extends Admin_Controller
             ];
 
             $this->db->update('kons_tr_penawaran_non_konsultasi', $arr_update, ['id_penawaran' => $post['id_penawaran']]);
+
+            log_perubahan('Appr Penawaran', 'Setujui', 'Penawaran non konsultasi disetujui', 'penawaran_non', $post['id_penawaran'], $log_lama);
+
+            if ($this->db->trans_status() === false) {
+                throw new Exception('Gagal menyimpan, silakan coba lagi.');
+            }
 
             $this->db->trans_commit();
 

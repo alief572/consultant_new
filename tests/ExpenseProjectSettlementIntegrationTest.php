@@ -19,6 +19,8 @@ if ($configuration['hostname'] === '206.84.97.107') {
 }
 require BASEPATH . 'database/DB.php';
 require dirname(__DIR__) . '/application/libraries/Expense_project_settlement.php';
+require dirname(__DIR__) . '/application/helpers/activity_log_helper.php';
+function &get_instance() { return $GLOBALS['CI']; }
 
 function ensure_settlement($condition, $message)
 {
@@ -36,7 +38,10 @@ function connect_settlement($configuration, $source, $finance, $gl)
     $configuration['stricton'] = false;
     $connection = DB($configuration, true);
     $connection->query("SET SESSION sql_mode=''");
-    $ci = (object) ['db' => $connection];
+    $ci = (object) ['db' => $connection,
+        'auth' => new class { function user_id() { return '990002'; } },
+        'input' => new class { function ip_address() { return '127.0.0.1'; } }];
+    $GLOBALS['CI'] = $ci;
     return [$connection, new Expense_project_settlement(['ci' => $ci, 'finance' => $finance, 'gl' => $gl])];
 }
 
@@ -62,7 +67,8 @@ try {
         ensure_settlement((bool) $admin->query("CREATE DATABASE `$schema`"), 'Create test schema');
     }
     $sourceTables = ['kons_tr_expense_report_project_header', 'kons_tr_expense_report_project_detail', 'kons_tr_kasbon_project_header',
-        'kons_tr_penawaran', 'kons_tr_spk_penawaran', 'kons_tr_company', 'users', 'menus', 'permissions', 'request_payment'];
+        'kons_tr_penawaran', 'kons_tr_spk_penawaran', 'kons_tr_company', 'users', 'menus', 'permissions', 'request_payment', 'payment_approve',
+        'kons_tr_bukti_penggunaan_expense', 'kons_tr_expense_report_bukti_pengembalian', 'activity_logs'];
     foreach (['subcont', 'akomodasi', 'others', 'lab', 'subcont_tenaga_ahli', 'subcont_perusahaan'] as $suffix) {
         $sourceTables[] = 'kons_tr_kasbon_project_' . $suffix;
     }
@@ -212,6 +218,12 @@ try {
     $service->submitReturn($id, '990001', 1, date('Y-m-d'), '200000', 'path/a.pdf');
     ensure_settlement($service->returnDetail($id, '990001', false)['return']['status'] === 'waiting_verification', 'Submitted return awaits verification');
 
+    // Every step of the cycle above leaves one activity log entry, failed attempts leave none.
+    $logged = function ($id) use ($connection) {
+        return array_column($connection->query('SELECT action FROM activity_logs WHERE ref_id=? ORDER BY id', [$id])->result_array(), 'action');
+    };
+    ensure_settlement($logged($id) === ['Tolak', 'Ajukan', 'Setujui', 'Ajukan'], 'Activity log follows the settlement: ' . implode(',', $logged($id)));
+
     // Reject verification and verify again.
     $service->verifyReturn($id, '990002', false, 'Bukti tidak jelas', []);
     ensure_settlement($service->returnDetail($id, '990001', false)['return']['status'] === 'waiting_return', 'Verification rejection returns to waiting_return');
@@ -351,8 +363,14 @@ try {
     $connection->query("CREATE TRIGGER `$finance`.fail_expense_test BEFORE INSERT ON `$finance`.tr_expense FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Test rollback'");
     reject_settlement(function () use ($service, $id) { $service->approve($id, '990002'); });
     ensure_settlement((string) $service->header($id)['sts'] !== '1', 'Approval rolled back');
+    ensure_settlement($logged($id) === [], 'Activity log rolled back with the approval');
     ensure_settlement((int) $scalar("SELECT COUNT(*) n FROM `$finance`.tr_jurnal WHERE no_transaksi=?", [$id]) === 0, 'Journal rolled back across schemas');
     $connection->query("DROP TRIGGER `$finance`.fail_expense_test");
+    $connection->query("CREATE TRIGGER fail_log_test BEFORE INSERT ON activity_logs FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Test log failure'");
+    reject_settlement(function () use ($service, $id) { $service->approve($id, '990002'); });
+    ensure_settlement((string) $service->header($id)['sts'] !== '1', 'Approval is cancelled when the log cannot be stored');
+    ensure_settlement((int) $scalar("SELECT COUNT(*) n FROM `$finance`.tr_jurnal WHERE no_transaksi=?", [$id]) === 0, 'No journal remains when the log cannot be stored');
+    $connection->query('DROP TRIGGER fail_log_test');
     $service->approve($id, '990002');
 
     foreach (['approve', 'verify'] as $operation) {
@@ -374,6 +392,7 @@ try {
             fclose($pipes[1]); fclose($pipes[2]);
             ensure_settlement(proc_close($handle) === 0, 'Concurrent worker: ' . $output);
         }
+        ensure_settlement(count($logged($id)) === ($operation === 'approve' ? 1 : 3), 'Concurrent ' . $operation . ' is logged once');
         if ($operation === 'approve') {
             ensure_settlement((int) $scalar("SELECT COUNT(*) n FROM `$finance`.tr_expense WHERE no_expense_consultant=?", [$id]) === 1, 'Concurrent approval creates one tr_expense');
         } else {
