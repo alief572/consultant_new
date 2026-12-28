@@ -35,6 +35,7 @@ class Master_biaya extends Admin_Controller
 
     public function index()
     {
+        $this->auth->restrict($this->viewPermission);
 
         $get_biaya = $this->db->get_where('kons_master_biaya', ['deleted_by' => null])->result();
 
@@ -44,6 +45,7 @@ class Master_biaya extends Admin_Controller
 
     public function add()
     {
+        $this->auth->restrict($this->addPermission);
         $get_coa = $this->Master_biaya_model->get_coa_all();
 
         $this->template->set('data_biaya', null);
@@ -53,6 +55,7 @@ class Master_biaya extends Admin_Controller
 
     public function edit()
     {
+        $this->auth->restrict($this->managePermission);
         $id = $this->input->post('id');
 
         $get_biaya = $this->db->get_where('kons_master_biaya', ['id' => $id])->row();
@@ -67,9 +70,28 @@ class Master_biaya extends Admin_Controller
     {
         $post = $this->input->post();
 
+        $this->auth->restrict(($post['id'] ?? '') == '' ? $this->addPermission : $this->managePermission);
+
+        // Nama tampil tanpa escape di banyak view lain (termasuk string JS), jadi karakter ini ditolak di sumbernya.
+        $nama = $post['nm_biaya'] ?? '';
+        if (!is_string($nama) || trim($nama) === '' || preg_match('/[<>"\'\\\\\r\n]/', $nama)) {
+            echo json_encode(['status' => 0, 'pesan' => 'Nama wajib diisi dan tidak boleh mengandung < > " \' \\ atau baris baru.']);
+            return;
+        }
+
         $get_coa = $this->gl->get_where('coa_master', ['no_perkiraan' => $post['coa']])->row();
 
-        $nm_coa = (isset($get_coa) && !empty($get_coa)) ? $get_coa->nama : '';
+        if (!$get_coa) {
+            echo json_encode(['status' => 0, 'pesan' => 'COA tidak ditemukan.']);
+            return;
+        }
+
+        if (!in_array($post['tipe_biaya'] ?? '', ['1', '2'], true)) {
+            echo json_encode(['status' => 0, 'pesan' => 'Tipe biaya tidak valid.']);
+            return;
+        }
+
+        $nm_coa = $get_coa->nama;
 
         $data = [
             'nm_biaya' => $post['nm_biaya'],
@@ -133,11 +155,13 @@ class Master_biaya extends Admin_Controller
 
     public function get_data_biaya()
     {
+        $this->auth->restrict($this->viewPermission);
         $this->Master_biaya_model->get_data_biaya();
     }
 
     public function del_biaya()
     {
+        $this->auth->restrict($this->deletePermission);
         $id = $this->input->post('id');
 
         $this->db->trans_begin();

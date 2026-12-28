@@ -37,7 +37,7 @@ class Master_biaya_model extends BF_Model
         $columns = [
             0 => 'no', // Not sortable
             1 => 'a.nm_biaya',
-            2 => 'IF(a.tipe_biaya = 1, "Akomodasi", "Others")',
+            2 => 'a.tipe_biaya',
             3 => 'a.no_coa',
             4 => 'option' // Not sortable
         ];
