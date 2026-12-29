@@ -23,8 +23,8 @@ class divisions_model extends BF_Model
         if (!empty($search)) {
             $this->db->group_start();
             $this->db->like('a.id', $search['value'], 'both');
-            $this->db->like('a.name', $search['value'], 'both');
-            $this->db->like('b.name', $search['value'], 'both');
+            $this->db->or_like('a.name', $search['value'], 'both');
+            $this->db->or_like('b.name', $search['value'], 'both');
             $this->db->group_end();
         }
         $this->db->limit($length, $start);
@@ -36,8 +36,8 @@ class divisions_model extends BF_Model
         if (!empty($search)) {
             $this->db->group_start();
             $this->db->like('a.id', $search['value'], 'both');
-            $this->db->like('a.name', $search['value'], 'both');
-            $this->db->like('b.name', $search['value'], 'both');
+            $this->db->or_like('a.name', $search['value'], 'both');
+            $this->db->or_like('b.name', $search['value'], 'both');
             $this->db->group_end();
         }
         $query_all = $this->db->get();
@@ -48,7 +48,7 @@ class divisions_model extends BF_Model
         foreach ($query->result() as $datas) {
             $int++;
 
-            $button = "<a href='" . site_url('divisions/view/' . $datas->id) . "' class='btn btn-sm btn-primary' title='View Data' data-role='qtip'><i class='fa fa-eye'></i></a>";
+            $button = "<a href='" . site_url('divisions/view/' . rawurlencode($datas->id)) . "' class='btn btn-sm btn-primary' title='View Data' data-role='qtip'><i class='fa fa-eye'></i></a>";
 
             $hasil[] = [
                 'id' => $datas->id,

@@ -53,6 +53,10 @@
 					data: 'option'
 				}
 			],
+			columnDefs: [{
+				targets: [0, 1, 2],
+				render: $.fn.dataTable.render.text()
+			}],
 			responsive: true,
 			processing: true,
 			serverSide: true,
@@ -60,30 +64,5 @@
 			destroy: true,
 			paging: true
 		});
-	}
-
-	function deleteData(id) {
-		swal({
-				title: "Are you sure?",
-				text: "You will not be able to process again this data!",
-				type: "warning",
-				showCancelButton: true,
-				confirmButtonClass: "btn-danger",
-				confirmButtonText: "Yes, Process it!",
-				cancelButtonText: "No, cancel process!",
-				closeOnConfirm: true,
-				closeOnCancel: false
-			},
-			function(isConfirm) {
-				if (isConfirm) {
-					loading_spinner();
-					window.location.href = base_url + 'index.php/' + active_controller + '/delete/' + id;
-
-				} else {
-					swal("Cancelled", "Data can be process again :)", "error");
-					return false;
-				}
-			});
-
 	}
 </script>

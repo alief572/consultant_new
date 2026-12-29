@@ -54,9 +54,6 @@
 </form>
 <script>
     $(document).ready(function() {
-        $('input').attr('readonly', true);
-        $('select').attr('readonly', true);
-        $('textarea').attr('readonly', true);
-        $('input').attr('disabled', true);
+        $('#form_proses_bro').find('input, select').attr('disabled', true);
     });
 </script>
