@@ -1,9 +1,3 @@
-<?php
-$ENABLE_ADD     = has_permission('Master_Employee.Add');
-$ENABLE_MANAGE  = has_permission('Master_Employee.Manage');
-$ENABLE_VIEW    = has_permission('Master_Employee.View');
-$ENABLE_DELETE  = has_permission('Master_Employee.Delete');
-?>
 <link rel="stylesheet" href="https://cdn.datatables.net/2.3.7/css/dataTables.dataTables.min.css">
 <div class="box box-primary">
 	<div class="box-header">
@@ -46,31 +40,6 @@ $ENABLE_DELETE  = has_permission('Master_Employee.Delete');
 	$(document).ready(function() {
 		DataTables();
 	});
-
-	function deleteData(id) {
-		swal({
-				title: "Are you sure?",
-				text: "You will not be able to process again this data!",
-				type: "warning",
-				showCancelButton: true,
-				confirmButtonClass: "btn-danger",
-				confirmButtonText: "Yes, Process it!",
-				cancelButtonText: "No, cancel process!",
-				closeOnConfirm: true,
-				closeOnCancel: false
-			},
-			function(isConfirm) {
-				if (isConfirm) {
-					loading_spinner();
-					window.location.href = base_url + 'index.php/' + active_controller + '/delete/' + id;
-
-				} else {
-					swal("Cancelled", "Data can be process again :)", "error");
-					return false;
-				}
-			});
-
-	}
 
 	function DataTables() {
 		var table = $('#example1').DataTable({
@@ -120,6 +89,10 @@ $ENABLE_DELETE  = has_permission('Master_Employee.Delete');
 					searchable: false
 				}
 			],
+			columnDefs: [{
+				targets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+				render: $.fn.dataTable.render.text()
+			}],
 			responsive: true,
 			processing: true,
 			serverSide: true,

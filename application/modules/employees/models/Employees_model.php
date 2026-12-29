@@ -2144,6 +2144,21 @@ class Employees_model extends BF_Model
 		}
 	}
 
+	// Satu aturan untuk daftar dan detail: hanya karyawan aktif COM003.
+	private function batasi_karyawan()
+	{
+		$this->dbhr->where('a.flag_active', 'Y');
+		$this->dbhr->where('a.company_id', 'COM003');
+	}
+
+	public function get_detail_employee($id)
+	{
+		$this->dbhr->from('employees a');
+		$this->batasi_karyawan();
+		$this->dbhr->where('a.id', (string) $id);
+		return $this->dbhr->get()->result();
+	}
+
 	public function get_data_employees()
 	{
 		$draw = $this->input->post('draw');
@@ -2170,8 +2185,7 @@ class Employees_model extends BF_Model
 
 		// Base Query for counts and data
 		$this->dbhr->from('employees a');
-		$this->dbhr->where('a.flag_active', 'Y');
-		$this->dbhr->where('a.company_id', 'COM003');
+		$this->batasi_karyawan();
 
 		// 1. Total records (without search)
 		$tempdb = clone $this->dbhr;
@@ -2265,7 +2279,7 @@ class Employees_model extends BF_Model
 			$gender = ($row->genderid === 'L') ? 'Laki-laki' : (($row->genderid === 'P') ? 'Perempuan' : $row->genderid);
 			$religi = isset($religi_map[$row->relid]) ? $religi_map[$row->relid] : '-';
 
-			$button = "<a href='" . site_url('employees/view/' . $row->id) . "' class='btn btn-sm btn-info' title='View Data' data-role='qtip'><i class='fa fa-eye'></i></a>";
+			$button = "<a href='" . site_url('employees/view/' . rawurlencode($row->id)) . "' class='btn btn-sm btn-info' title='View Data' data-role='qtip'><i class='fa fa-eye'></i></a>";
 
 			$hasil[] = [
 				'no' => $no++,
