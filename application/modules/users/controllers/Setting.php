@@ -202,6 +202,25 @@ class Setting extends Admin_Controller
         $this->template->render('users_form');
     }
 
+    /** Untuk user yang kehilangan perangkat OTP. */
+    public function reset_2fa($id = 0)
+    {
+        $this->auth->restrict($this->managePermission);
+
+        $data = is_numeric($id) ? $this->users_model->find($id) : false;
+        if ($this->input->method() !== 'post' || !$data || $data->deleted == 1) {
+            $this->template->set_message(lang('users_invalid_id'), 'error');
+            redirect('users/setting');
+        }
+
+        if ($this->users_model->simpan_2fa($id, null, '2FA direset oleh admin', 'Direset')) {
+            $this->template->set_message('2FA ' . html_escape($data->username) . ' berhasil direset.', 'success');
+        } else {
+            $this->template->set_message('2FA gagal direset, silakan coba lagi.', 'error');
+        }
+        redirect('users/setting/edit/' . $id);
+    }
+
     public function permission($id = 0)
     {
         $this->auth->restrict($this->managePermission);

@@ -53,7 +53,7 @@ $ENABLE_DELETE  = has_permission('Monitoring_PPIC.Delete');
 
                     echo '<tr class="' . $text_class . '">';
                     echo '<td class="text-center">' . $no . '</td>';
-                    echo '<td class="text-left">' . $item->nm_material . '</td>';
+                    echo '<td class="text-left">' . html_escape($item->nm_material) . '</td>';
                     echo '<td class="text-left">' . number_format($item->qty_oke) . '</td>';
                     echo '<td class="text-center">' . date('d F Y', strtotime($item->expired_date)) . '</td>';
                     echo '<td class="text-left">' . $status . '</td>';

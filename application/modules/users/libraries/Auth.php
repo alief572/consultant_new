@@ -6,6 +6,7 @@ class Auth
 {
     protected $ci;
     protected $user;
+    protected $aktif;
 
     public function __construct()
     {
@@ -22,7 +23,17 @@ class Auth
 
     public function is_login()
     {
-        return ($this->user) ? TRUE : FALSE;
+        if (!$this->user) {
+            return FALSE;
+        }
+
+        // Session bisa lebih lama hidup daripada akunnya, jadi status akun dicek ulang tiap request.
+        if ($this->aktif === null) {
+            $user        = $this->ci->users_model->find($this->user_id());
+            $this->aktif = $user && $user->deleted != 1 && $user->st_aktif != 0;
+        }
+
+        return $this->aktif;
     }
 
     public function user_id()
@@ -95,7 +106,8 @@ class Auth
 
             $this->ci->session->set_userdata('app_session', $array);
             //Set User Data
-            $this->user = $this->ci->session->userdata('app_session');
+            $this->user  = $this->ci->session->userdata('app_session');
+            $this->aktif = null;
 
             //Update Login Terakhir
             $ip_address = ($this->ci->input->ip_address()) == "::1" ? "127.0.0.1" : $this->ci->input->ip_address();

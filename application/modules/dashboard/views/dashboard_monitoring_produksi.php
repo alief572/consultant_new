@@ -94,14 +94,14 @@
 
                                 echo '<tr>';
                                 echo '<td class="text-center">' . $no . '</td>';
-                                echo '<td class="text-left">' . $item->product_name . '</td>';
+                                echo '<td class="text-left">' . html_escape($item->product_name) . '</td>';
                                 echo '<td class="text-right">' . number_format($stock_downgrade) . '</td>';
                                 echo '<td class="text-right">' . number_format($stock_ok) . '</td>';
                                 echo '<td class="text-left">';
 
                                 $no_qc = 1;
                                 foreach ($get_qc as $item_qc) {
-                                    echo $no_qc . '. ' . $item_qc->no_spk . ' - (' . number_format($item_qc->qty) . ' Pcs)<br>';
+                                    echo $no_qc . '. ' . html_escape($item_qc->no_spk) . ' - (' . number_format($item_qc->qty) . ' Pcs)<br>';
 
                                     $no_qc++;
                                 }
@@ -113,7 +113,7 @@
                                 foreach ($get_prod as $item_prod) {
                                     $checkCLose_prod = (!empty(checkInputProduksiQty($item_prod->id)[$item_prod->id])) ? checkInputProduksiQty($item_prod->id)[$item_prod->id] : 0;
                                     if ($item_prod->qty <> $checkCLose_prod) {
-                                        echo $no_prod . '. ' . $item_prod->no_spk . ' (' . number_format($item_prod->qty) . ' Pcs)<br>';
+                                        echo $no_prod . '. ' . html_escape($item_prod->no_spk) . ' (' . number_format($item_prod->qty) . ' Pcs)<br>';
 
                                         $no_prod++;
                                     }
@@ -125,7 +125,7 @@
                                 $no_ppic = 1;
                                 foreach ($get_ppic as $item_ppic) {
                                     if ($item_ppic->propose !== $item_ppic->qty_spk) {
-                                        echo $no_ppic . '. ' . $item_ppic->so_number . ' (<span class="text-rilis">Rilis: ' . number_format($item_ppic->qty_spk) . '</span>, <span class="text-sisa">Sisa: ' . number_format($item_ppic->propose - $item_ppic->qty_spk) . '</span>)<br>';
+                                        echo $no_ppic . '. ' . html_escape($item_ppic->so_number) . ' (<span class="text-rilis">Rilis: ' . number_format($item_ppic->qty_spk) . '</span>, <span class="text-sisa">Sisa: ' . number_format($item_ppic->propose - $item_ppic->qty_spk) . '</span>)<br>';
                                     }
 
                                     $no_ppic++;

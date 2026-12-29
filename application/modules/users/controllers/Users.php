@@ -55,20 +55,23 @@ class Users extends Front_Controller
         return !empty($user->ga_secret);
     }
 
-    public function setup_2fa()
+    /** User yang sedang login; selain itu diarahkan ke halaman login. */
+    private function _user_login()
     {
-        if (!$this->input->post()) {
-            $user = $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
-            if ($user->ga_secret) {
-                $this->template->set_message('2FA sudah diaktifkan. Silakan reset 2FA terlebih dahulu jika ingin mengatur ulang.', 'danger');
-                redirect('users/profile');
-            }
+        if (!$this->auth->is_login()) {
+            redirect('login');
         }
 
-        // Cek apakah user sudah login
-        if (!$this->auth->is_login()) {
-            $this->template->set_message('Anda harus login terlebih dahulu untuk mengatur 2FA.', 'danger');
-            redirect('users/login');
+        return $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
+    }
+
+    /** Private: hanya lewat confirm_setup_2fa() yang memeriksa password. */
+    private function setup_2fa()
+    {
+        $user = $this->_user_login();
+        if ($user->ga_secret) {
+            $this->template->set_message('2FA sudah diaktifkan. Silakan reset 2FA terlebih dahulu jika ingin mengatur ulang.', 'danger');
+            redirect('dashboard');
         }
 
         $ga = new PHPGangsta_GoogleAuthenticator();
@@ -76,11 +79,10 @@ class Users extends Front_Controller
         $secret = $ga->createSecret();
 
         // Simpan secret ke DB user
-        if (!$this->_simpan_2fa($this->auth->user_id(), $secret, '2FA diaktifkan', 'Diaktifkan')) {
+        if (!$this->users_model->simpan_2fa($user->id_user, $secret, '2FA diaktifkan', 'Diaktifkan')) {
             $this->template->set_message('2FA gagal disimpan, silakan coba lagi.', 'danger');
-            redirect('users/profile');
+            redirect('dashboard');
         }
-        $user = $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
         $qrCodeUrl = $ga->getQRCodeGoogleUrl($user->nm_lengkap . '@CONSULTANT-ERP', $secret);
 
         $data['secret'] = $secret;
@@ -97,12 +99,12 @@ class Users extends Front_Controller
     public function verify_2fa()
     {
         $identitas = $this->identitas_model->find_by(array('ididentitas' => 1)); // By Muhaemin => Di Form Login
-        $user = $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
+        $user = $this->_user_login();
         $secret = $user->ga_secret;
 
         if (!$secret) {
             $this->session->set_flashdata('error', '2FA belum diaktifkan. Silakan aktifkan terlebih dahulu.');
-            redirect('users/setup_2fa');
+            redirect('users/confirm_setup_2fa');
         }
 
         $this->template->set('idt', $identitas);
@@ -114,108 +116,52 @@ class Users extends Front_Controller
 
     public function confirm_reset_2fa()
     {
-        if ($this->input->post()) {
-            $username = $this->input->post('username');
-            $password = $this->input->post('password');
-            if (!$username || !$password) {
-                $this->session->set_flashdata('error', 'Username dan Password tidak boleh kosong.');
-                $this->template->render('users/confirm_reset_2fa');
-            }
-            // Verifikasi username dan password
-            $user = $this->db->get_where('users', ['username' => $username])->row();
-            if (!$user) {
-                $this->session->set_flashdata('error', 'Username tidak ditemukan.');
-                $this->template->render('users/confirm_reset_2fa');
-            }
-            if (!password_verify($password, $user->password)) {
-                $this->session->set_flashdata('error', 'Password salah.');
-                $this->template->render('users/confirm_reset_2fa');
-            }
-
-            $this->template->render('users/reset_2fa');
-            return;
+        $user = $this->_user_login();
+        if (!$user->ga_secret) {
+            $this->template->set_message('2FA belum diaktifkan.', 'danger');
+            redirect('dashboard');
         }
 
+        if ($this->input->post()) {
+            $ga = new PHPGangsta_GoogleAuthenticator();
+            // Satu pesan untuk keduanya, supaya tidak ketahuan mana yang salah.
+            if (!password_verify((string) $this->input->post('password'), $user->password) || !$ga->verifyCode($user->ga_secret, (string) $this->input->post('otp'), 2)) {
+                $this->session->set_flashdata('error', 'Password atau kode OTP salah.');
+                redirect('users/confirm_reset_2fa');
+            }
 
-        $user = $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
-        $data = [
-            'user' => $user,
-        ];
-        // $this->template->set_theme('bracket');
-        // $this->template->set_layout('login');
-        // $this->template->set_layout('index');
-        $this->template->render('confirm_reset_2fa', $data);
+            return $this->reset_2fa();
+        }
+
+        $this->template->render('confirm_reset_2fa', ['user' => $user]);
     }
 
-    public function reset_2fa()
+    /** Private: hanya lewat confirm_reset_2fa() yang memeriksa password dan OTP. */
+    private function reset_2fa()
     {
-        $user = $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
-        if (!$user) {
-            $this->session->set_flashdata('error', 'User tidak ditemukan.');
-            redirect('users/confirm_reset_2fa');
-        }
-
-        // Hapus secret 2FA dari database
-        if (!$this->_simpan_2fa($user->id_user, null, '2FA direset', 'Direset')) {
+        if (!$this->users_model->simpan_2fa($this->auth->user_id(), null, '2FA direset', 'Direset')) {
             $this->template->set_message('2FA gagal direset, silakan coba lagi.', 'danger');
-            redirect('users/profile');
+            redirect('dashboard');
         }
         $this->session->set_userdata('2fa_verified', false);
         $this->template->set_message('2FA telah berhasil direset. Silakan atur ulang 2FA Anda.', 'success');
-        redirect('users/profile');
-    }
-
-    /** Kunci 2FA tidak pernah masuk log, hanya keterangan diaktifkan atau direset. */
-    private function _simpan_2fa($id_user, $secret, $keterangan, $sesudah)
-    {
-        $this->db->trans_begin();
-        $lama = $this->db->get_where('users', ['id_user' => $id_user])->row_array();
-        $this->db->update('users', ['ga_secret' => $secret], ['id_user' => $id_user]);
-        $tercatat = $lama && write_log('Users', 'Ubah', $keterangan, ['detail_changes' => [
-            '2FA' => ['old' => $lama['ga_secret'] ? 'Aktif' : 'Nonaktif', 'new' => $sesudah]
-        ]], 'users', $id_user, $lama['username']);
-
-        if (!$tercatat || $this->db->trans_status() === false) {
-            $this->db->trans_rollback();
-
-            return false;
-        }
-
-        return $this->db->trans_commit();
+        redirect('dashboard');
     }
 
     public function confirm_setup_2fa()
     {
+        $user = $this->_user_login();
+
         if ($this->input->post()) {
-            $username = $this->input->post('username');
-            $password = $this->input->post('password');
-            if (!$username || !$password) {
-                $this->session->set_flashdata('error', 'Username dan Password tidak boleh kosong.');
-                redirect('users/confirm_setup_2fa');
-            }
-            // Verifikasi username dan password
-            $user = $this->db->get_where('users', ['username' => $username])->row();
-            if (!$user) {
-                $this->session->set_flashdata('error', 'Username tidak ditemukan.');
-                redirect('users/confirm_setup_2fa');
-            }
-            if (!password_verify($password, $user->password)) {
+            if (!password_verify((string) $this->input->post('password'), $user->password)) {
                 $this->session->set_flashdata('error', 'Password salah.');
                 redirect('users/confirm_setup_2fa');
             }
 
-            redirect('users/setup_2fa');
-            return;
+            return $this->setup_2fa();
         }
 
-
-        $user = $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
-        $data = [
-            'user' => $user,
-        ];
-        // $this->template->set_theme('bracket');
-        // $this->template->set_layout('login');
-        $this->template->render('confirm_setup_2fa', $data);
+        $this->template->render('confirm_setup_2fa', ['user' => $user]);
     }
 
     public function check_otp()
@@ -223,12 +169,12 @@ class Users extends Front_Controller
         $ga = new PHPGangsta_GoogleAuthenticator();
 
         $otp    = $this->input->post('otp');
-        $user   = $this->db->get_where('users', ['id_user' => $this->auth->user_id()])->row();
+        $user   = $this->_user_login();
         $secret = $user->ga_secret;
 
         if (!$secret) {
             $this->session->set_flashdata('error', '2FA belum diaktifkan. Silakan aktifkan terlebih dahulu.');
-            redirect('users/setup_2fa');
+            redirect('users/confirm_setup_2fa');
         }
 
         if (!$otp) {

@@ -8,7 +8,7 @@
         <td width="150">No. PO</td>
         <td class="text-center" width="50">:</td>
         <td>
-            <?= $results['no_surat'] ?>
+            <?= html_escape($results['no_surat']) ?>
         </td>
     </tr>
     <tr>
@@ -44,14 +44,14 @@
 
             echo '<tr>';
             echo '<td class="text-center">' . $no . '</td>';
-            echo '<td class="text-center">' . $item_detail->kode_product . '</td>';
-            echo '<td class="text-center">' . $item_detail->nm_material . '</td>';
-            echo '<td class="text-center">' . ucfirst($item_detail->unit) . '</td>';
+            echo '<td class="text-center">' . html_escape($item_detail->kode_product) . '</td>';
+            echo '<td class="text-center">' . html_escape($item_detail->nm_material) . '</td>';
+            echo '<td class="text-center">' . html_escape(ucfirst($item_detail->unit)) . '</td>';
             echo '<td class="text-right">' . number_format($item_detail->qty_order) . '</td>';
             echo '<td class="text-right">' . number_format($item_detail->qty_diterima) . '</td>';
             echo '<td class="text-right">' . number_format($qty_pack) . '</td>';
-            echo '<td class="text-center">' . ucfirst($item_detail->unit_packing) . '</td>';
-            echo '<td>' . $item_detail->keterangan . '</td>';
+            echo '<td class="text-center">' . html_escape(ucfirst($item_detail->unit_packing)) . '</td>';
+            echo '<td>' . html_escape($item_detail->keterangan) . '</td>';
             echo '</tr>';
 
             $no++;

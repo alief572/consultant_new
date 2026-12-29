@@ -7,7 +7,7 @@
     <tr>
         <th>No Transaksi</th>
         <th>:</th>
-        <th><?= $results['data_incoming']->kode_trans; ?></th>
+        <th><?= html_escape($results['data_incoming']->kode_trans) ?></th>
         <th></th>
         <th></th>
         <th></th>
@@ -15,7 +15,7 @@
     <tr>
         <th>Nomor PO</th>
         <th>:</th>
-        <th><?= $results['no_surat']; ?></th>
+        <th><?= html_escape($results['no_surat']) ?></th>
         <th>Tanggal Incoming</th>
         <th>:</th>
         <th>01 Juli 2024</th>
@@ -23,15 +23,15 @@
     <tr>
         <th>Gudang</th>
         <th>:</th>
-        <th><?= $results['data_incoming']->nm_gudang ?></th>
+        <th><?= html_escape($results['data_incoming']->nm_gudang) ?></th>
         <th>PIC</th>
         <th>:</th>
-        <th><?= $results['data_incoming']->pic ?></th>
+        <th><?= html_escape($results['data_incoming']->pic) ?></th>
     </tr>
     <tr>
         <th>Note</th>
         <th>:</th>
-        <th><?= $results['data_incoming']->note ?></th>
+        <th><?= html_escape($results['data_incoming']->note) ?></th>
         <th></th>
         <th></th>
         <th></th>
@@ -60,12 +60,12 @@
 
             echo '<tr>';
             echo '<td class="text-center">' . $no . '</td>';
-            echo '<td class="text-left">' . $item_detail->nm_material . '</td>';
+            echo '<td class="text-left">' . html_escape($item_detail->nm_material) . '</td>';
             echo '<td class="text-right">' . number_format($item_detail->qty_diterima) . '</td>';
-            echo '<td class="text-center">' . strtoupper($item_detail->unit_packing) . '</td>';
+            echo '<td class="text-center">' . html_escape(strtoupper($item_detail->unit_packing)) . '</td>';
             echo '<td class="text-right">' . number_format($qty_unit) . '</td>';
-            echo '<td class="text-center">' . strtoupper($item_detail->unit) . '</td>';
-            echo '<td class="text-left">' . $item_detail->keterangan . '</td>';
+            echo '<td class="text-center">' . html_escape(strtoupper($item_detail->unit)) . '</td>';
+            echo '<td class="text-left">' . html_escape($item_detail->keterangan) . '</td>';
             echo '</tr>';
 
             $no++;

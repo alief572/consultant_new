@@ -189,6 +189,12 @@
 							<input type="password" class="form-control" required data-parsley-length="[6, 32]" id="password" placeholder="<?= lang('users_password') ?>" name="password" maxlength="32" />
 						</div>
 					</div>
+					<div class="row">
+						<label for="otp" class="col-md-2 control-label">OTP Code <span class="tx-danger">*</span></label>
+						<div class="col-md-6 mg-t-10 mg-sm-t-0">
+							<input type="text" class="form-control" required id="otp" placeholder="OTP Code" name="otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+						</div>
+					</div>
 					<?php if ($this->session->flashdata('error')): ?>
 						<p style="color:red"><?= $this->session->flashdata('error') ?></p>
 					<?php endif; ?>

@@ -55,6 +55,7 @@ class CI_Model
 {
     public function __get($key) { return get_instance()->$key; }
 }
+class BF_Model extends CI_Model {}
 
 require APPPATH . 'config/development/database.php';
 $cfg = $db['default'];
@@ -77,7 +78,9 @@ $CI->input = new FakeInput();
 foreach (['session', 'load', 'template', 'form_validation', 'config', 'pagination', 'identitas_model'] as $nama) { $CI->$nama = new Diam(); }
 
 // Tiruan model pengguna, mengikuti perilaku BF_Model yang dipakai controller (hapus = deleted 1).
+require_once APPPATH . 'modules/users/models/Users_model.php';
 $CI->users_model = new class extends Diam {
+    public function simpan_2fa(...$a) { return (new ReflectionClass('Users_model'))->newInstanceWithoutConstructor()->simpan_2fa(...$a); }
     public $error = '';
     public function insert($data) { $db = get_instance()->db; return $db->insert('users', $data) ? $db->insert_id() : false; }
     public function update($id, $data) { return get_instance()->db->update('users', $data, ['id_user' => $id]); }
@@ -195,7 +198,7 @@ $sama($panggil('Setting', 'save_user', $form(['username' => 'gagal']), ['insert'
 $sama($panggil('Setting', 'save_user', $form(['kota' => 'Gagal']), ['update', $id]), false, 'ubah saat log gagal');
 $sama($panggil('Setting', 'save_permission', ['id_permissions' => [2]], [$id]), false, 'izin saat log gagal');
 $panggil('Setting', 'index', ['delete' => 'Hapus', 'checked' => [$id]]);
-$sama($panggil('Users', 'reset_2fa'), 'redirect users/profile', 'reset saat log gagal');
+$sama($panggil('Users', 'reset_2fa'), 'redirect dashboard', 'reset saat log gagal');
 $panggil('Users', 'setup_2fa', ['x' => 1]);
 $admin->query('DROP TRIGGER gagal_log');
 $sama($potret(), $sebelum, 'data berubah walau log gagal');

@@ -15,8 +15,8 @@
             foreach ($list_late_pr_approval as $late_pr) :
                 echo '<tr>';
                 echo '<td class="text-center">' . $no_late_pr . '</td>';
-                echo '<td class="text-center">' . $late_pr['no_pr'] . '</td>';
-                echo '<td class="text-center">' . strtoupper($late_pr['department']) . '</td>';
+                echo '<td class="text-center">' . html_escape($late_pr['no_pr']) . '</td>';
+                echo '<td class="text-center">' . html_escape(strtoupper($late_pr['department'])) . '</td>';
                 echo '<td class="text-center">' . $late_pr['late_day'] . ' Hari</td>';
                 echo '</tr>';
 
@@ -64,7 +64,7 @@
 
                 echo '<tr>';
                 echo '<td class="text-center">' . $no . '</td>';
-                echo '<td class="text-center">' . $detail_item['no_pr'] . '</td>';
+                echo '<td class="text-center">' . html_escape($detail_item['no_pr']) . '</td>';
                 echo '<td class="text-center">' . date('d F Y', strtotime($detail_item['pr_date'])) . '</td>';
                 echo '<td class="text-center">' . date('d F Y', strtotime($detail_item['max_approval_date'])) . '</td>';
                 echo '<td class="text-center">' . date('d F Y') . '</td>';

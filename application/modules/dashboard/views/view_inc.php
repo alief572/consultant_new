@@ -9,13 +9,13 @@
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Nama Supplier</label>
-            <input type="text" name="nama_supplier" id="" class="form-control form-control-sm nama_supplier" value="<?= $data_invoice['nm_supplier'] ?>" readonly>
+            <input type="text" name="nama_supplier" id="" class="form-control form-control-sm nama_supplier" value="<?= html_escape($data_invoice['nm_supplier']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Currency</label>
-            <input type="text" name="currency" id="" class="form-control form-control-sm currency" value="<?= $data_invoice['curr'] ?>" readonly>
+            <input type="text" name="currency" id="" class="form-control form-control-sm currency" value="<?= html_escape($data_invoice['curr']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
@@ -27,19 +27,19 @@
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Nomor Incoming</label>
-            <input type="text" name="nomor_po" id="" class="form-control form-control-sm nomor_po" value="<?= $data_invoice['no_po'] ?>" readonly>
+            <input type="text" name="nomor_po" id="" class="form-control form-control-sm nomor_po" value="<?= html_escape($data_invoice['no_po']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Receive Invoice Date</label>
-            <input type="date" name="invoice_date" id="" class="form-control form-control-sm" value="<?= $data_invoice['invoice_date'] ?>" readonly>
+            <input type="date" name="invoice_date" id="" class="form-control form-control-sm" value="<?= html_escape($data_invoice['invoice_date']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Nomor Invoice</label>
-            <input type="text" name="nomor_invoice" id="" class="form-control form-control-sm nomor_invoice" value="<?= $data_invoice['invoice_no'] ?>" readonly>
+            <input type="text" name="nomor_invoice" id="" class="form-control form-control-sm nomor_invoice" value="<?= html_escape($data_invoice['invoice_no']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
@@ -51,7 +51,7 @@
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Nomor Faktur Pajak</label>
-            <input type="text" name="nomor_faktur_pajak" id="" class="form-control form-control-sm nomor_faktur_pajak" value="<?= $data_invoice['no_faktur_pajak'] ?>" readonly>
+            <input type="text" name="nomor_faktur_pajak" id="" class="form-control form-control-sm nomor_faktur_pajak" value="<?= html_escape($data_invoice['no_faktur_pajak']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
@@ -90,7 +90,7 @@
             <input type="file" name="upload_invoice" id="" class="form-control form-control-sm upload_invoice" disabled>
             <?php
             if (file_exists('./' . $data_invoice['link_doc']) && $data_invoice['link_doc'] !== null && $data_invoice['link_doc'] !== '') {
-                echo '<a href="' . base_url($data_invoice['link_doc']) . '" class="btn btn-sm btn-primary" target="_blank"><i class="fa fa-download"></i> Download</a>';
+                echo '<a href="' . html_escape(base_url($data_invoice['link_doc'])) . '" class="btn btn-sm btn-primary" target="_blank"><i class="fa fa-download"></i> Download</a>';
             }
             // echo ('./'.$data_invoice['link_doc']);
             ?>
@@ -99,38 +99,38 @@
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Notes</label>
-            <input type="text" name="notes" id="" class="form-control form-control-sm notes" value="<?= $data_invoice['notes'] ?>" readonly>
+            <input type="text" name="notes" id="" class="form-control form-control-sm notes" value="<?= html_escape($data_invoice['notes']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
         <b>Informasi Bank :</b>
         <div class="form-group">
             <label for="">Bank</label>
-            <input type="text" name="bank" id="" class="form-control form-control-sm" placeholder="- Bank -" value="<?= $data_invoice['bank'] ?>" readonly>
+            <input type="text" name="bank" id="" class="form-control form-control-sm" placeholder="- Bank -" value="<?= html_escape($data_invoice['bank']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Invoice Date</label>
-            <input type="date" name="invoice_date_real" id="" class="form-control form-control-sm invoice_date_real" value="<?= $data_invoice['invoice_date_real'] ?>" readonly>
+            <input type="date" name="invoice_date_real" id="" class="form-control form-control-sm invoice_date_real" value="<?= html_escape($data_invoice['invoice_date_real']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
         <div class="form-group">
             <label for="">No. Bank</label>
-            <input type="text" name="no_bank" id="" class="form-control form-control-sm" placeholder="- No. Bank -" value="<?= $data_invoice['no_bank'] ?>" readonly>
+            <input type="text" name="no_bank" id="" class="form-control form-control-sm" placeholder="- No. Bank -" value="<?= html_escape($data_invoice['no_bank']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Tanggal Faktur Pajak</label>
-            <input type="date" name="tanggal_faktur_pajak" id="" class="form-control form-control-sm tanggal_faktur_pajak" value="<?= $data_invoice['tanggal_faktur_pajak'] ?>" readonly>
+            <input type="date" name="tanggal_faktur_pajak" id="" class="form-control form-control-sm tanggal_faktur_pajak" value="<?= html_escape($data_invoice['tanggal_faktur_pajak']) ?>" readonly>
         </div>
     </div>
     <div class="col-md-6">
         <div class="form-group">
             <label for="">Nama</label>
-            <input type="text" name="nm_acc_bank" id="" class="form-control form-control-sm" placeholder="- Nama Acc Bank -" value="<?= $data_invoice['nm_acc_bank'] ?>" readonly>
+            <input type="text" name="nm_acc_bank" id="" class="form-control form-control-sm" placeholder="- Nama Acc Bank -" value="<?= html_escape($data_invoice['nm_acc_bank']) ?>" readonly>
         </div>
     </div>
 
@@ -138,7 +138,7 @@
     foreach ($no_incoming as $id_incoming) {
     ?>
         <div class="col-md-12">
-            <h4>Detail Incoming : <?= $id_incoming ?></h4>
+            <h4>Detail Incoming : <?= html_escape($id_incoming) ?></h4>
             <table class="table table-bordered">
                 <thead>
                     <tr>
@@ -168,7 +168,7 @@
                             LEFT JOIN new_inventory_4 d ON d.code_lv4 = a.id_material 
                             JOIN tr_checked_incoming_detail e ON e.kode_trans = a.kode_trans AND e.id_material = a.id_material
                         WHERE
-                            a.kode_trans = '" . $id_incoming . "'
+                            a.kode_trans = " . $this->db->escape($id_incoming) . "
 
                         UNION ALL
 
@@ -184,21 +184,14 @@
                             LEFT JOIN tr_purchase_order c ON c.no_po  = b.no_po
                             LEFT JOIN accessories d ON d.id = a.id_material 
                         WHERE
-                            a.kode_trans = '" . $id_incoming . "'
+                            a.kode_trans = " . $this->db->escape($id_incoming) . "
                     ")->result();
-                    if (!$get_detail_inc) {
-                        print_r($this->db->error($get_detail_inc));
-                        exit;
-                    }
-
-
-
                     $no = 1;
                     foreach ($get_detail_inc as $item) {
                         echo '<tr>';
                         echo '<td class="text-center">' . $no . '</td>';
-                        echo '<td class="text-center">' . $item->no_surat . '</td>';
-                        echo '<td class="text-center">' . $item->nm_material . '</td>';
+                        echo '<td class="text-center">' . html_escape($item->no_surat) . '</td>';
+                        echo '<td class="text-center">' . html_escape($item->nm_material) . '</td>';
                         echo '<td class="text-center">' . number_format($item->qty_po) . '</td>';
                         echo '<td class="text-center">' . number_format($item->qty_order) . '</td>';
                         echo '<td class="text-center">' . number_format($item->hargasatuan) . '</td>';

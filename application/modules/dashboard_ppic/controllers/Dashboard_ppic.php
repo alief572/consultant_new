@@ -19,6 +19,7 @@ class Dashboard_ppic extends Admin_Controller
 	}
 
     public function index(){
+        $this->auth->restrict('Monitoring_PPIC.View');
 
         $get_data = $this->db->select('a.nm_material, a.qty_oke, a.expired_date')
         ->from('tr_checked_incoming_detail a')

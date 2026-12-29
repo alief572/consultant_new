@@ -21,96 +21,6 @@ class Dashboard extends Admin_Controller
 	public function index()
 	{
 		$this->template->title('Dashboard');
-		$no_so = $this->uri->segment(3);
-		$no_so2 = $this->uri->segment(4);
-		// echo $no_so;
-		if (empty($no_so)) {
-			$sql_beet = $this->db->query("SELECT no_so FROM sales_order_header WHERE delivery_date >= DATE(NOW()) LIMIT 1")->result();
-			if (!empty($sql_beet)) {
-				$no_so = $sql_beet[0]->no_so;
-			}
-		}
-		if (empty($no_so2)) {
-			$sql_beet = $this->db->query("SELECT no_so FROM sales_order_header WHERE delivery_date >= DATE(NOW()) LIMIT 1")->result();
-			if (!empty($sql_beet)) {
-				$no_so2 = $sql_beet[0]->no_so;
-			}
-		}
-
-		// $no_so = 'SO200022';
-
-		$sql_order1 	= "SELECT SUM(a.qty_propose - a.qty_delivery) AS qty_order FROM sales_order_detail a LEFT JOIN ms_inventory_category2 b ON a.product=b.id_category2 WHERE a.no_so = '" . $no_so . "' AND b.id_category1 <> 'I2000002'";
-		$rest_order1 	= $this->db->query($sql_order1)->result();
-
-		$sql_order2 	= "SELECT SUM(a.qty_propose - a.qty_delivery) AS qty_order FROM sales_order_detail a LEFT JOIN ms_inventory_category2 b ON a.product=b.id_category2 WHERE a.no_so = '" . $no_so2 . "' AND b.id_category1 = 'I2000002'";
-		$rest_order2 	= $this->db->query($sql_order2)->result();
-
-		$sql_propose1 	= "SELECT SUM(a.qty_order - a.qty_delivery) AS qty_propose FROM sales_order_detail a LEFT JOIN ms_inventory_category2 b ON a.product=b.id_category2 WHERE a.no_so = '" . $no_so . "' AND b.id_category1 <> 'I2000002'";
-		$rest_propose1 	= $this->db->query($sql_propose1)->result();
-
-		$sql_propose2 	= "SELECT SUM(a.qty_order - a.qty_delivery) AS qty_propose FROM sales_order_detail a LEFT JOIN ms_inventory_category2 b ON a.product=b.id_category2 WHERE a.no_so = '" . $no_so2 . "' AND b.id_category1 = 'I2000002'";
-		$rest_propose2 	= $this->db->query($sql_propose2)->result();
-
-		$sql_fg1 	= "SELECT
-									SUM( IF(a.qty_stock > c.qty_order,c.qty_order,a.qty_stock ) ) AS qty_stock,
-									SUM(a.qty_stock) AS qty_over
-								FROM
-									warehouse_product a
-									LEFT JOIN ms_inventory_category2 b ON a.id_product = b.id_category2
-									LEFT JOIN sales_order_detail c ON a.id_product = c.product
-								WHERE
-									a.category = 'product'
-									AND b.id_category1 <> 'I2000002'
-									AND c.qty_order > 0
-									AND c.no_so = '" . $no_so . "'";
-		$rest_fg1 	= $this->db->query($sql_fg1)->result();
-
-		$sql_fg2 	= "SELECT
-									SUM( IF(a.qty_stock > c.qty_order,c.qty_order,a.qty_stock ) ) AS qty_stock,
-									SUM(a.qty_stock) AS qty_over
-								FROM
-									warehouse_product a
-									LEFT JOIN ms_inventory_category2 b ON a.id_product = b.id_category2
-									LEFT JOIN sales_order_detail c ON a.id_product = c.product
-								WHERE
-									a.category = 'product'
-									AND b.id_category1 = 'I2000002'
-									AND c.qty_order > 0
-									AND c.no_so = '" . $no_so2 . "'";
-		$rest_fg2 	= $this->db->query($sql_fg2)->result();
-
-		$qty_order1 = ($rest_order1[0]->qty_order > 0) ? $rest_order1[0]->qty_order : 0;
-		$qty_order2 = ($rest_order2[0]->qty_order > 0) ? $rest_order2[0]->qty_order : 0;
-
-		$qty_propose1 = ($rest_propose1[0]->qty_propose > 0) ? $rest_propose1[0]->qty_propose : 0;
-		$qty_propose2 = ($rest_propose2[0]->qty_propose > 0) ? $rest_propose2[0]->qty_propose : 0;
-
-		$qtyfg1 = ($rest_fg1[0]->qty_stock > 0) ? $rest_fg1[0]->qty_stock : 0;
-		$qtyfg2 = ($rest_fg2[0]->qty_stock > 0) ? $rest_fg2[0]->qty_stock : 0;
-
-		$qtybal1 = $qty_propose1 - $qtyfg1;
-		$qtybal2 = $qty_propose2 - $qtyfg2;
-
-		$progres1 = 0;
-		$progres2 = 0;
-		if ($qtyfg1 > 0 and $qty_propose1 > 0) {
-			$progres1 = ($qtyfg1 / $qty_propose1) * 100;
-		}
-		if ($qtyfg2 > 0 and $qty_propose2 > 0) {
-			$progres2 = ($qtyfg2 / $qty_propose2) * 100;
-		}
-
-		$over1 = $rest_fg1[0]->qty_over - $qty_propose1;
-		$over2 = $rest_fg2[0]->qty_over - $qty_propose2;
-		if ($rest_fg1[0]->qty_over - $qty_propose1 < 0) {
-			$over1 = 0;
-		}
-		if ($rest_fg2[0]->qty_over - $qty_propose2 < 0) {
-			$over2 = 0;
-		}
-
-		// echo $rest_fg1[0]->qty_stock;
-
 		// Get penawaran waiting approval counts
 		$count_penawaran = $this->dashboard_model->count_penawaran_waiting_approval();
 		$count_penawaran_non_kons = $this->dashboard_model->count_penawaran_non_kons_waiting_approval();
@@ -122,20 +32,6 @@ class Dashboard extends Admin_Controller
 		$count_spk_direktur = $this->dashboard_model->count_spk_direktur_waiting();
 
 		$data = array(
-			'qty_order1' => $qty_order1,
-			'qty_order2' => $qty_order2,
-			'qty_propose1' => $qty_propose1,
-			'qty_propose2' => $qty_propose2,
-			'qtyfg1' => $qtyfg1,
-			'qtyfg2' => $qtyfg2,
-			'qtybal1' => $qtybal1,
-			'qtybal2' => $qtybal2,
-			'progres1' => $progres1,
-			'progres2' => $progres2,
-			'no_so' => $no_so,
-			'no_so2' => $no_so2,
-			'over1' => $over1,
-			'over2' => $over2,
 			'count_penawaran' => $count_penawaran,
 			'count_penawaran_non_kons' => $count_penawaran_non_kons,
 			'count_spk_sales_konsultan' => $count_spk_sales_konsultan,
@@ -149,6 +45,7 @@ class Dashboard extends Admin_Controller
 
 	public function purchase()
 	{
+		$this->auth->restrict('Dashboard_Purchase.View');
 		// $this->template->set('results');
 
 		$get_list_late_pr_approval = $this->db->query('
@@ -479,6 +376,7 @@ class Dashboard extends Admin_Controller
 
 	public function list_approval_pr()
 	{
+		$this->auth->restrict('Dashboard_Purchase.View');
 		$get_list_late_pr_approval = $this->db->query('
 			SELECT
 				a.no_pr as no_pr,
@@ -637,6 +535,7 @@ class Dashboard extends Admin_Controller
 
 	public function list_po_release()
 	{
+		$this->auth->restrict('Dashboard_Purchase.View');
 
 		$get_all_approved_pr = $this->db->query("
 			SELECT
@@ -825,7 +724,7 @@ class Dashboard extends Admin_Controller
 				if (str_replace(' ', '', $all_po_release['max_approval_date']) !== '') {
 					if (date('m', strtotime($all_po_release['max_approval_date'])) == sprintf('%02d', $i)) {
 						if ($i == '1') {
-							print($all_po_release['no_pr'] . ' - ' . $all_po_release['max_approval_date'] . ' - ' . date('m', strtotime($all_po_release['max_approval_date'])) . ' - ' . $i . "<br>");
+							print(html_escape($all_po_release['no_pr']) . ' - ' . $all_po_release['max_approval_date'] . ' - ' . date('m', strtotime($all_po_release['max_approval_date'])) . ' - ' . $i . "<br>");
 						}
 						if ($all_po_release['aktual'] <= $all_po_release['max_approval_date']) {
 							$ontime_release += 1;
@@ -850,178 +749,10 @@ class Dashboard extends Admin_Controller
 		$this->template->set('summary_po_release', $summary_po_release);
 		$this->template->render('list_po_release');
 	}
-	## JSON DATA DASHBOARD
-	public function get_add()
-	{
-		$id 	= $this->uri->segment(3);
-		$sql_beet = $this->db->query("SELECT a.no_so, a.delivery_date, b.name_customer FROM sales_order_header a LEFT JOIN master_customer b ON a.code_cust=b.id_customer WHERE a.delivery_date >= DATE(NOW())")->result_array();
-
-		$d_Header = "";
-		$d_Header .= "<tr class='header_" . $id . "'>";
-		$d_Header .= "<td align='left'>";
-		$d_Header .= "<select id='noso_" . $id . "' class='chosen_select form-control input-sm inline-blockd chosen_select salesorder' data-type='exis'>";
-		$d_Header .= "<option value='0'>Select Sales order</option>";
-		foreach ($sql_beet as $val => $valx) {
-			$d_Header .= "<option value='" . $valx['no_so'] . "'>" . $valx['no_so'] . "  [" . strtoupper(date('d-M-Y', strtotime($valx['delivery_date']))) . "] / " . strtoupper($valx['name_customer']) . "</option>";
-		}
-		$d_Header .= "</select>";
-		$d_Header .= "</td>";
-
-		$d_Header .= "<td align='left'>EXISTING <button type='button' class='btn btn-sm btn-danger delPart' title='Delete' style='float:right;'><i class='fa fa-close'></i></button></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right;' class='order' id='exis_order_" . $id . "'></div></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right;' class='propose' id='exis_propose_" . $id . "'></div></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right; 'class='fg' id='exis_fg_" . $id . "'></div></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right; 'class='bal' id='exis_balance_" . $id . "'></div></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right;' id='exis_progress_" . $id . "'></div></td>";
-		$d_Header .= "</tr>";
-
-		//add part
-		$d_Header .= "<tr id='exis_" . $id . "'>";
-		$d_Header .= "<td  colspan='7' align='left'><button type='button' class='btn btn-sm btn-primary addPart' title='ADD EXISTING' style='min-width:150px;'><i class='fa fa-plus'></i>&nbsp;&nbsp;ADD EXISTING</button></td>";
-		$d_Header .= "</tr>";
-
-		echo json_encode(array(
-			'header'			=> $d_Header,
-		));
-	}
-
-	public function get_add2()
-	{
-		$id 	= $this->uri->segment(3);
-		$sql_beet = $this->db->query("SELECT a.no_so, a.delivery_date, b.name_customer FROM sales_order_header a LEFT JOIN master_customer b ON a.code_cust=b.id_customer WHERE a.delivery_date >= DATE(NOW())")->result_array();
-
-		$d_Header = "";
-		$d_Header .= "<tr class='header2_" . $id . "'>";
-		$d_Header .= "<td align='left'>";
-		$d_Header .= "<select id='noso2_" . $id . "' class='chosen_select form-control input-sm inline-blockd chosen_select salesorder' data-type='doha'>";
-		$d_Header .= "<option value='0'>Select Sales order</option>";
-		foreach ($sql_beet as $val => $valx) {
-			$d_Header .= "<option value='" . $valx['no_so'] . "'>" . $valx['no_so'] . "  [" . strtoupper(date('d-M-Y', strtotime($valx['delivery_date']))) . "] / " . strtoupper($valx['name_customer']) . "</option>";
-		}
-		$d_Header .= "</select>";
-		$d_Header .= "</td>";
-
-		$d_Header .= "<td align='left'>DOHA <button type='button' class='btn btn-sm btn-danger delPart' title='Delete' style='float:right;'><i class='fa fa-close'></i></button></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right;' class='order' id='doha_order_" . $id . "'></div></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right;' class='propose' id='doha_propose_" . $id . "'></div></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right;' class='fg' id='doha_fg_" . $id . "'></div></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right;' class='bal' id='doha_balance_" . $id . "'></div></td>";
-		$d_Header .= "<td align='left'><div style='text-align:right;' id='doha_progress_" . $id . "'></div></td>";
-		$d_Header .= "</tr>";
-
-		//add part
-		$d_Header .= "<tr id='doha_" . $id . "'>";
-		$d_Header .= "<td  colspan='7' align='left'><button type='button' class='btn btn-sm btn-success addPart2' title='ADD DOHA' style='min-width:150px;'><i class='fa fa-plus'></i>&nbsp;&nbsp;ADD DOHA</button></td>";
-		$d_Header .= "</tr>";
-
-		echo json_encode(array(
-			'header'			=> $d_Header,
-		));
-	}
-
-	public function get_result()
-	{
-		$id 	= $this->uri->segment(3);
-		$no_so 	= $this->uri->segment(4);
-
-		$nomor 	= $this->input->post('nomor');
-
-		if ($id == 'exis') {
-			$over 	= $this->input->post('over1');
-			$query2	 = $this->db->query("SELECT SUM(a.qty_stock) AS stock FROM warehouse_product a LEFT JOIN ms_inventory_category2 b ON a.id_product=b.id_category2 WHERE a.category = 'product' AND b.id_category1 <> 'I2000002' ")->result();
-			$qty2_ = (!empty($query2[0]->qty_stock)) ? $query2[0]->qty_stock : 0;
-			$sql_order1 		= "SELECT SUM(a.qty_propose - a.qty_delivery) AS qty_order FROM sales_order_detail a LEFT JOIN ms_inventory_category2 b ON a.product=b.id_category2 WHERE a.no_so = '" . $no_so . "' AND b.id_category1 <> 'I2000002'";
-			$rest_order1 		= $this->db->query($sql_order1)->result();
-			$sql_propose1 	= "SELECT SUM(a.qty_order - a.qty_delivery) AS qty_propose FROM sales_order_detail a LEFT JOIN ms_inventory_category2 b ON a.product=b.id_category2 WHERE a.no_so = '" . $no_so . "' AND b.id_category1 <> 'I2000002'";
-			$rest_propose1 	= $this->db->query($sql_propose1)->result();
-			$sql_fg1 				= "SELECT
-													SUM( IF(a.qty_stock > c.qty_order,c.qty_order,a.qty_stock ) ) AS qty_stock,
-													SUM(a.qty_stock) AS qty_over
-												FROM
-													warehouse_product a
-													LEFT JOIN ms_inventory_category2 b ON a.id_product = b.id_category2
-													LEFT JOIN sales_order_detail c ON a.id_product = c.product
-												WHERE
-													a.category = 'product'
-													AND b.id_category1 <> 'I2000002'
-													AND c.qty_order > 0
-													AND c.no_so = '" . $no_so . "'";
-			// echo $sql_fg1;
-			$rest_fg1 		= $this->db->query($sql_fg1)->result();
-			$qty_order1 	= ($rest_order1[0]->qty_order > 0) ? $rest_order1[0]->qty_order : 0;
-			$qty_propose1 = ($rest_propose1[0]->qty_propose > 0) ? $rest_propose1[0]->qty_propose : 0;
-			$qtyfg1 			= ($rest_fg1[0]->qty_stock > 0) ? $rest_fg1[0]->qty_stock : 0;
-			$qtybal1 			= $qty_propose1 - $qtyfg1;
-
-			$over1 = $rest_fg1[0]->qty_over - $qty_propose1;
-			if ($rest_fg1[0]->qty_over - $qty_propose1 < 0) {
-				$over1 = 0;
-			}
-		}
-
-		if ($id == 'doha') {
-			$over 	= $this->input->post('over2');
-			$query2	 = $this->db->query("SELECT SUM(a.qty_stock) AS stock FROM warehouse_product a LEFT JOIN ms_inventory_category2 b ON a.id_product=b.id_category2 WHERE a.category = 'product' AND b.id_category1 = 'I2000002' ")->result();
-			$qty2_ = (!empty($query2[0]->qty_stock)) ? $query2[0]->qty_stock : 0;
-			$sql_order1 		= "SELECT SUM(a.qty_propose - a.qty_delivery) AS qty_order FROM sales_order_detail a LEFT JOIN ms_inventory_category2 b ON a.product=b.id_category2 WHERE a.no_so = '" . $no_so . "' AND b.id_category1 = 'I2000002'";
-			$rest_order1 		= $this->db->query($sql_order1)->result();
-			$sql_propose1 	= "SELECT SUM(a.qty_order - a.qty_delivery) AS qty_propose FROM sales_order_detail a LEFT JOIN ms_inventory_category2 b ON a.product=b.id_category2 WHERE a.no_so = '" . $no_so . "' AND b.id_category1 = 'I2000002'";
-			$rest_propose1 	= $this->db->query($sql_propose1)->result();
-			$sql_fg1 				= "SELECT
-													SUM( IF(a.qty_stock > c.qty_order,c.qty_order,a.qty_stock ) ) AS qty_stock,
-													SUM(a.qty_stock) AS qty_over
-												FROM
-													warehouse_product a
-													LEFT JOIN ms_inventory_category2 b ON a.id_product = b.id_category2
-													LEFT JOIN sales_order_detail c ON a.id_product = c.product
-												WHERE
-													a.category = 'product'
-													AND b.id_category1 = 'I2000002'
-													AND c.qty_order > 0
-													AND c.no_so = '" . $no_so . "'";
-			$rest_fg1 		= $this->db->query($sql_fg1)->result();
-			$qty_order1 	= ($rest_order1[0]->qty_order > 0) ? $rest_order1[0]->qty_order : 0;
-			$qty_propose1 = ($rest_propose1[0]->qty_propose > 0) ? $rest_propose1[0]->qty_propose : 0;
-			$qtyfg1 			= ($rest_fg1[0]->qty_stock > 0) ? $rest_fg1[0]->qty_stock : 0;
-			$qtybal1 			= $qty_propose1 - $qtyfg1;
-
-			$over1 = $rest_fg1[0]->qty_over - $qty_propose1;
-			if ($rest_fg1[0]->qty_over - $qty_propose1 < 0) {
-				$over1 = 0;
-			}
-		}
-
-
-		if ($nomor <> '1') {
-			$qtyfg1 = $over;
-			if ($over < 0) {
-				$qtyfg1 = 0;
-			}
-
-			$qtybal1 			= $qty_propose1 - $qtyfg1;
-		}
-
-		$progres1 		= 0;
-		if ($qtyfg1 > 0 and $qty_propose1 > 0) {
-			$progres1 	= ($qtyfg1 / $qty_propose1) * 100;
-		}
-
-		// echo $qtyfg1;
-		echo json_encode(array(
-			'order' 		=> number_format($qty_order1),
-			'propose' 	=> number_format($qty_propose1),
-			'fg' 				=> number_format($qtyfg1),
-			'bal' 			=> number_format($qtybal1),
-			'progres' 	=> number_format($progres1, 2) . ' %',
-			'no_so' 		=> $no_so,
-			'id'				=> $id,
-			'over' 			=> $over1,
-			'nomor'			=> $nomor
-		));
-	}
 
 	public function monitoring_po()
 	{
+		$this->auth->restrict('Monitoring_PO.View');
 		$get_po = $this->db
 			->select('a.*, b.nama as nm_vendor')
 			->from('tr_purchase_order a')
@@ -1046,6 +777,7 @@ class Dashboard extends Admin_Controller
 
 	public function detail_incoming()
 	{
+		$this->auth->restrict('Monitoring_PO.View');
 		$no_po = $this->input->post('no_po');
 		$kode_trans = $this->input->post('kode_trans');
 		$tipe_incoming = $this->input->post('tipe_incoming');
@@ -1134,6 +866,7 @@ class Dashboard extends Admin_Controller
 
 	public function search_monitoring_po()
 	{
+		$this->auth->restrict('Monitoring_PO.View');
 		$post = $this->input->post();
 
 		$hasil = '
@@ -1190,15 +923,15 @@ class Dashboard extends Admin_Controller
 			$hasil .= '<tr>';
 			$hasil .= '<td class="text-center font_11" rowspan="' . $no_rowspan . '">' . $no_po . '</td>';
 			$hasil .= '<td class="text-center font_11" rowspan="' . $no_rowspan . '">' . date('d F Y', strtotime($item_po->tanggal)) . '</td>';
-			$hasil .= '<td class="text-center font_11" rowspan="' . $no_rowspan . '">' . $item_po->no_surat . '</td>';
-			$hasil .= '<td class="text-center font_11" rowspan="' . $no_rowspan . '">' . $item_po->nm_vendor . '</td>';
-			$hasil .= '<td class="text-center font_11" rowspan="' . $no_rowspan . '">' . $item_po->matauang . '</td>';
+			$hasil .= '<td class="text-center font_11" rowspan="' . $no_rowspan . '">' . html_escape($item_po->no_surat) . '</td>';
+			$hasil .= '<td class="text-center font_11" rowspan="' . $no_rowspan . '">' . html_escape($item_po->nm_vendor) . '</td>';
+			$hasil .= '<td class="text-center font_11" rowspan="' . $no_rowspan . '">' . html_escape($item_po->matauang) . '</td>';
 			$get_list_detail = $this->db->get_where('dt_trans_po', ['no_po' => $item_po->no_po])->result();
 			$no_po_detail = 1;
 			$ttl_qty_po = 0;
 			foreach ($get_list_detail as $item_po_detail) {
 				if ($no_po_detail == 1) {
-					$hasil .= '<td class="text-left font_11">' . $item_po_detail->namamaterial . '</td>';
+					$hasil .= '<td class="text-left font_11">' . html_escape($item_po_detail->namamaterial) . '</td>';
 					$hasil .= '<td class="text-right font_11">' . number_format($item_po_detail->qty) . '</td>';
 					$hasil .= '<td class="text-right font_11">' . number_format($item_po_detail->hargasatuan, 2) . '</td>';
 				}
@@ -1256,7 +989,7 @@ class Dashboard extends Admin_Controller
 
 				// $list_invoice .= 'No. ' . $item_receive_invoice->id . ' ' . $tipe_top . '<br>';
 				if ($tipe_top !== '') {
-					$list_invoice .= '<a href="javascript:void(0);" class="view_invoice" data-id="' . $item_receive_invoice->id . '" data-tipe="' . $tipe_top . '">No. ' . $item_receive_invoice->id . ' ' . $tipe_top . '</a> <br><br>';
+					$list_invoice .= '<a href="javascript:void(0);" class="view_invoice" data-id="' . html_escape($item_receive_invoice->id) . '" data-tipe="' . $tipe_top . '">No. ' . html_escape($item_receive_invoice->id) . ' ' . $tipe_top . '</a> <br><br>';
 				}
 			}
 
@@ -1274,7 +1007,7 @@ class Dashboard extends Admin_Controller
 					->get()
 					->result();
 				foreach($get_id_inv_inc as $item_id) {
-					$list_invoice .= '<a href="javascript:void(0);" class="view_invoice" data-id="' . $item_id->id . '" data-tipe="(Incoming)">No. ' . $item_id->id . ' (Incoming)</a> <br><br>';
+					$list_invoice .= '<a href="javascript:void(0);" class="view_invoice" data-id="' . html_escape($item_id->id) . '" data-tipe="(Incoming)">No. ' . html_escape($item_id->id) . ' (Incoming)</a> <br><br>';
 				}
 			}
 
@@ -1293,7 +1026,7 @@ class Dashboard extends Admin_Controller
 					->get()
 					->result();
 				foreach($get_id_inv_inc as $item_id) {
-					$list_invoice .= '<a href="javascript:void(0);" class="view_invoice" data-id="' . $item_id->id . '" data-tipe="(Incoming)">No. ' . $item_id->id . ' (Incoming)</a> <br><br>';
+					$list_invoice .= '<a href="javascript:void(0);" class="view_invoice" data-id="' . html_escape($item_id->id) . '" data-tipe="(Incoming)">No. ' . html_escape($item_id->id) . ' (Incoming)</a> <br><br>';
 				}
 			}
 
@@ -1312,7 +1045,7 @@ class Dashboard extends Admin_Controller
 					->get()
 					->result();
 				foreach($get_id_inv_inc as $item_id) {
-					$list_invoice .= '<a href="javascript:void(0);" class="view_invoice" data-id="' . $item_id->id . '" data-tipe="(Incoming)">No. ' . $item_id->id . ' (Incoming)</a> <br><br>';
+					$list_invoice .= '<a href="javascript:void(0);" class="view_invoice" data-id="' . html_escape($item_id->id) . '" data-tipe="(Incoming)">No. ' . html_escape($item_id->id) . ' (Incoming)</a> <br><br>';
 				}
 			}
 
@@ -1328,7 +1061,7 @@ class Dashboard extends Admin_Controller
 				->get()
 				->result();
 			foreach ($get_incoming as $item_incoming) {
-				$list_incoming .= '<a href="javascript:void(0);" class="detail_incoming" data-tipe_incoming="material" data-kode_trans="' . $item_incoming->kode_trans . '" data-no_po="' . $item_po->no_po . '">' . $item_incoming->kode_trans . ' - ' . number_format($item_incoming->jumlah_mat) . '</a> <br>';
+				$list_incoming .= '<a href="javascript:void(0);" class="detail_incoming" data-tipe_incoming="material" data-kode_trans="' . html_escape($item_incoming->kode_trans) . '" data-no_po="' . html_escape($item_po->no_po) . '">' . html_escape($item_incoming->kode_trans) . ' - ' . number_format($item_incoming->jumlah_mat) . '</a> <br>';
 			}
 
 			$get_incoming2 = $this->db
@@ -1338,7 +1071,7 @@ class Dashboard extends Admin_Controller
 				->get()
 				->result();
 			foreach ($get_incoming2 as $item_incoming2) {
-				$list_incoming .= '<a href="javascript:void(0);" class="detail_incoming" data-tipe_incoming="stok" data-kode_trans="' . $item_incoming2->kode_trans . '" data-no_po="' . $item_po->no_po . '">' . $item_incoming2->kode_trans . ' - ' . number_format($item_incoming2->jumlah_mat) . '</a> <br>';
+				$list_incoming .= '<a href="javascript:void(0);" class="detail_incoming" data-tipe_incoming="stok" data-kode_trans="' . html_escape($item_incoming2->kode_trans) . '" data-no_po="' . html_escape($item_po->no_po) . '">' . html_escape($item_incoming2->kode_trans) . ' - ' . number_format($item_incoming2->jumlah_mat) . '</a> <br>';
 			}
 
 			$hasil .= '<td class="text-left font_11" rowspan="' . $no_rowspan . '">' . $list_incoming . ' </td>';
@@ -1351,7 +1084,7 @@ class Dashboard extends Admin_Controller
 			foreach ($get_list_detail as $item_po_detail) {
 				if ($no_po_detail > 1) {
 					$hasil .= '<tr>';
-					$hasil .= '<td class="text-left font_11">' . $item_po_detail->namamaterial . '</td>';
+					$hasil .= '<td class="text-left font_11">' . html_escape($item_po_detail->namamaterial) . '</td>';
 					$hasil .= '<td class="text-right font_11">' . number_format($item_po_detail->qty) . '</td>';
 					$hasil .= '<td class="text-right font_11">' . number_format($item_po_detail->hargasatuan, 2) . '</td>';
 					$hasil .= '</tr>';
@@ -1374,6 +1107,7 @@ class Dashboard extends Admin_Controller
 
 	public function monitoring_produksi()
 	{
+		$this->auth->restrict('Monitoring_Produksi.View');
 
 		// $this->db->select('b.*');
 		// $this->db->from('so_internal_spk a');
@@ -1395,6 +1129,7 @@ class Dashboard extends Admin_Controller
 
 	public function view_invoice_po()
 	{
+		$this->auth->restrict('Monitoring_PO.View');
 		$id = $this->input->post('id');
 		$tipe = $this->input->post('tipe');
 

@@ -118,6 +118,15 @@
 		</div>
 	</div>
 	<?= form_close() ?>
+	<?php if (!empty($data->ga_secret)) : ?>
+		<?= form_open('users/setting/reset_2fa/' . $data->id_user, array('class' => 'form-horizontal', 'onsubmit' => "return confirm('Reset 2FA user ini? User bisa login tanpa OTP sampai 2FA diaktifkan lagi.')")) ?>
+		<div class="box-footer">
+			<div class="col-sm-offset-2 col-sm-10">
+				<button type="submit" class="btn btn-warning"><i class="fa fa-key" aria-hidden="true"></i> Reset 2FA</button>
+			</div>
+		</div>
+		<?= form_close() ?>
+	<?php endif; ?>
 </div><!-- /.box -->
 
 <script>

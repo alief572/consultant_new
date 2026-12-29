@@ -71,8 +71,8 @@
                             if ($kpi !== '0 Hari' && $late !== 'Close') {
                                 echo '<tr>';
                                 echo '<td class="text-center">' . $no . '</td>';
-                                echo '<td class="text-center">' . $item1['no_pr'] . '</td>';
-                                echo '<td class="text-center">' . strtoupper($item1['tipe_pr']) . '</td>';
+                                echo '<td class="text-center">' . html_escape($item1['no_pr']) . '</td>';
+                                echo '<td class="text-center">' . html_escape(strtoupper($item1['tipe_pr'])) . '</td>';
                                 echo '<td class="text-center">PPIC</td>';
                                 echo '<td class="text-center">' . $kpi . '</td>';
                                 echo '</tr>';
@@ -147,9 +147,9 @@
                             if ($kpi !== '0 Hari' && $late !== 'Close') {
                                 echo '<tr>';
                                 echo '<td class="text-center">' . $no . '</td>';
-                                echo '<td class="text-center">' . $item1['no_pr'] . '</td>';
-                                echo '<td class="text-center">' . strtoupper($item1['tipe_pr']) . '</td>';
-                                echo '<td class="text-center">' . ucfirst($nm_department) . '</td>';
+                                echo '<td class="text-center">' . html_escape($item1['no_pr']) . '</td>';
+                                echo '<td class="text-center">' . html_escape(strtoupper($item1['tipe_pr'])) . '</td>';
+                                echo '<td class="text-center">' . html_escape(ucfirst($nm_department)) . '</td>';
                                 echo '<td class="text-center">' . $kpi . '</td>';
                                 echo '</tr>';
 
@@ -316,10 +316,10 @@
 
                             echo '<tr>';
                             echo '<td class="text-center">' . $no . '</td>';
-                            echo '<td class="text-center">' . $item1['no_pr'] . '</td>';
-                            echo '<td class="text-center">' . strtoupper($item1['tipe_pr']) . '</td>';
-                            echo '<td class="text-center">' . $no_po . '</td>';
-                            echo '<td class="text-center">' . $no_incoming . '</td>';
+                            echo '<td class="text-center">' . html_escape($item1['no_pr']) . '</td>';
+                            echo '<td class="text-center">' . html_escape(strtoupper($item1['tipe_pr'])) . '</td>';
+                            echo '<td class="text-center">' . html_escape($no_po) . '</td>';
+                            echo '<td class="text-center">' . html_escape($no_incoming) . '</td>';
                             echo '<td class="text-center">' . date('d F Y', strtotime($item1['pr_date'])) . '</td>';
                             echo '<td class="text-center">' . $max_po_release_date->format('d F Y') . '</td>';
                             echo '<td class="text-center">' . date('d F Y') . '</td>';
@@ -444,10 +444,10 @@
                             if (count($get_approval_data) > 0) {
                                 echo '<tr>';
                                 echo '<td class="text-center">' . $no . '</td>';
-                                echo '<td class="text-center">' . $item1['no_pr'] . '</td>';
-                                echo '<td class="text-center">' . strtoupper($item1['tipe_pr']) . '</td>';
-                                echo '<td class="text-center">' . $no_po . '</td>';
-                                echo '<td class="text-center">' . $no_incoming . '</td>';
+                                echo '<td class="text-center">' . html_escape($item1['no_pr']) . '</td>';
+                                echo '<td class="text-center">' . html_escape(strtoupper($item1['tipe_pr'])) . '</td>';
+                                echo '<td class="text-center">' . html_escape($no_po) . '</td>';
+                                echo '<td class="text-center">' . html_escape($no_incoming) . '</td>';
                                 echo '<td class="text-center">' . date('d F Y', strtotime($item1['pr_date'])) . '</td>';
                                 echo '<td class="text-center">' . $max_po_release_date->format('d F Y') . '</td>';
                                 echo '<td class="text-center">' . date('d F Y') . '</td>';

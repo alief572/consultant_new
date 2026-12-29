@@ -20,7 +20,7 @@
                                 <option value="">- Choose No. PO -</option>
                                 <?php
                                 foreach ($results['list_po'] as $item) {
-                                    echo '<option value="' . $item->no_po . '">' . $item->no_surat . '</option>';
+                                    echo '<option value="' . html_escape($item->no_po) . '">' . html_escape($item->no_surat) . '</option>';
                                 }
                                 ?>
                             </select>
@@ -33,7 +33,7 @@
                                 <option value="">- Choose Supplier -</option>
                                 <?php
                                 foreach ($results['list_supplier'] as $item) {
-                                    echo '<option value="' . $item->kode_supplier . '">' . $item->nama . '</option>';
+                                    echo '<option value="' . html_escape($item->kode_supplier) . '">' . html_escape($item->nama) . '</option>';
                                 }
                                 ?>
                             </select>
@@ -46,7 +46,7 @@
                                 <option value="">- Choose Curr -</option>
                                 <?php
                                 foreach ($results['list_curr'] as $item) {
-                                    echo '<option value="' . $item->kode . '">' . $item->kode . '</option>';
+                                    echo '<option value="' . html_escape($item->kode) . '">' . html_escape($item->kode) . '</option>';
                                 }
                                 ?>
                             </select>

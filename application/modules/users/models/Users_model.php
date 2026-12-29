@@ -64,4 +64,23 @@ class Users_model extends BF_Model
     {
         parent::__construct();
     }
+
+    /** Kunci 2FA tidak pernah masuk log, hanya keterangan diaktifkan atau direset. */
+    public function simpan_2fa($id_user, $secret, $keterangan, $sesudah)
+    {
+        $this->db->trans_begin();
+        $lama = $this->db->get_where('users', ['id_user' => $id_user])->row_array();
+        $this->db->update('users', ['ga_secret' => $secret], ['id_user' => $id_user]);
+        $tercatat = $lama && write_log('Users', 'Ubah', $keterangan, ['detail_changes' => [
+            '2FA' => ['old' => $lama['ga_secret'] ? 'Aktif' : 'Nonaktif', 'new' => $sesudah]
+        ]], 'users', $id_user, $lama['username']);
+
+        if (!$tercatat || $this->db->trans_status() === false) {
+            $this->db->trans_rollback();
+
+            return false;
+        }
+
+        return $this->db->trans_commit();
+    }
 }
