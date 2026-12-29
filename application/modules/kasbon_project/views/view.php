@@ -219,6 +219,7 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">No</th>
                     <th class="text-center">ID Request</th>
                     <th class="text-center">Amount</th>
+                    <th class="text-center">Status</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
             </thead>
@@ -316,6 +317,7 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">No</th>
                     <th class="text-center">ID Request</th>
                     <th class="text-center">Amount</th>
+                    <th class="text-center">Status</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
             </thead>
@@ -406,13 +408,14 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
 
         <br><br>
 
-        <h4 style="font-weight: 800;">Overbudget Others</h4>
+        <h4 style="font-weight: 800;">Overbudget Lab</h4>
         <table class="table table-striped mt-5" id="table_ovb_lab" style="overflow: visible !important;">
             <thead>
                 <tr>
                     <th class="text-center">No</th>
                     <th class="text-center">ID Request</th>
                     <th class="text-center">Amount</th>
+                    <th class="text-center">Status</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
             </thead>
@@ -510,6 +513,7 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">No</th>
                     <th class="text-center">ID Request</th>
                     <th class="text-center">Amount</th>
+                    <th class="text-center">Status</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
             </thead>
@@ -607,6 +611,7 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     <th class="text-center">No</th>
                     <th class="text-center">ID Request</th>
                     <th class="text-center">Amount</th>
+                    <th class="text-center">Status</th>
                     <th class="text-center">Pembuat Pengajuan</th>
                 </tr>
             </thead>
@@ -898,6 +903,9 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     data: 'amount'
                 },
                 {
+                    data: 'sts'
+                },
+                {
                     data: 'nm_pembuat'
                 }
             ]
@@ -929,6 +937,9 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                 },
                 {
                     data: 'amount'
+                },
+                {
+                    data: 'sts'
                 },
                 {
                     data: 'nm_pembuat'
@@ -964,6 +975,9 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     data: 'amount'
                 },
                 {
+                    data: 'sts'
+                },
+                {
                     data: 'nm_pembuat'
                 }
             ]
@@ -997,6 +1011,9 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                     data: 'amount'
                 },
                 {
+                    data: 'sts'
+                },
+                {
                     data: 'nm_pembuat'
                 }
             ]
@@ -1028,6 +1045,9 @@ $ENABLE_DELETE  = has_permission('Kasbon_Project.Delete');
                 },
                 {
                     data: 'amount'
+                },
+                {
+                    data: 'sts'
                 },
                 {
                     data: 'nm_pembuat'
