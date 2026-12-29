@@ -49,7 +49,7 @@
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.css" integrity="sha512-0nkKORjFgcyxv3HbE4rzFUlENUMNqic/EzDIeYCgsKa/nwqr2B91Vu/tNAu4Q0cBuG4Xe/D1f/freEci/7GDRA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <link rel="stylesheet" href="<?= base_url('assets/css/custom.css'); ?>">
+  <link rel="stylesheet" href="<?= base_url('assets/css/custom.css') . '?v=' . filemtime(FCPATH . 'assets/css/custom.css'); ?>">
   <link rel="stylesheet" href="<?= base_url('assets/css/on_off_btn.css'); ?>">
 
   <style>
@@ -192,6 +192,11 @@
 
       <!-- sidebar: style can be found in sidebar.less -->
       <section class="sidebar">
+        <div class="sidebar-form">
+          <i class="fa fa-search" aria-hidden="true"></i>
+          <input type="search" id="sidebar-search" placeholder="Cari menu..." aria-label="Cari menu" autocomplete="off">
+          <p id="sidebar-search-empty" role="status"></p>
+        </div>
         <!-- Sidebar Menu -->
         <?=
         $this->menu_generator->build_menus();
