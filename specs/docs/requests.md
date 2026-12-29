@@ -41,3 +41,11 @@ a workbook use case once confirmed as a genuine functional need (see `context/do
 - **Konsep:** `docs/fr-nfr-activity-log-tahap-4b.md` (draf 1)
 - **Mockup:** `ui-mockup/activity-log-tahap-4b.html`
 - **Status:** disetujui 24-12-2026; 4B-1 sampai 4B-3 sudah dibangun
+
+## REQ-06: Search menu di sidebar
+
+- **Sumber:** permintaan user di sesi kerja, 29-12-2026
+- **Permintaan:** "gua rencana mau adain fitur search di sidebar, supaya user bisa search menu nya tanpa harus lihat menu nya 1 per 1"
+- **Konsep:** `docs/fr-nfr-sidebar-search.md` (draf 1)
+- **Mockup:** `ui-mockup/sidebar-search.html`
+- **Status:** konsep dan mockup disetujui 29-12-2026; sudah dibangun, menunggu pengecekan user

@@ -95,3 +95,14 @@ issues:
     summary: >-
       Tahap 2 diterima. Tahap 3 diterima. Konsep 4A disetujui; 4A selesai dikode, menunggu dicek user. Semua tahap sampai 4B selesai dikode, menunggu dicek user dan commit.
       Posisi terakhir di pm/issues/2-activity-log-rollout/checkpoint.md.
+  - id: 7
+    title: "Search menu di sidebar"
+    type: feature
+    epic: sidebar
+    slug: 7-sidebar-search
+    status: in_review
+    source: docs/requests.md REQ-06
+    depends_on: []
+    summary: >-
+      Filter menu di browser, konsep di docs/fr-nfr-sidebar-search.md. Selesai
+      dikode, menunggu dicek user.

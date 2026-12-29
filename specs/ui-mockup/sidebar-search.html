@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Menu Sidebar | Mockup Consultant</title>
+<!-- Mengikuti docs/fr-nfr-sidebar-search.md. Warna sidebar dari skin-blue aplikasi. -->
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 Poppins, Montserrat, "Segoe UI", sans-serif; color:#1e293b; background:#ecf0f5; }
+  input, button { font:inherit; }
+  .panel { padding:8px 20px; background:#fff7e0; border-bottom:1px solid #d9b95b; font-size:13px; }
+  main { display:flex; flex-wrap:wrap; gap:32px; padding:20px; align-items:flex-start; }
+  h2 { margin:0 0 8px; font-size:15px; font-weight:600; }
+  .sidebar { width:230px; min-height:460px; padding-bottom:10px; background:#222d32; }
+  .logo { height:50px; line-height:50px; text-align:center; background:#FEB431; color:#222d32; font-size:20px; font-weight:700; }
+  .cari { margin:10px; }
+  .cari input { width:100%; height:35px; padding:0 10px; border:1px solid #7b8f99; border-radius:3px; background:#374850; color:#fff; color-scheme:dark; }
+  .cari input::placeholder { color:#c9d5da; opacity:1; }
+  .cari input:focus { outline:2px solid #FEB431; outline-offset:0; }
+  .kosong { margin:0 15px; color:#c9d5da; }
+  ul { list-style:none; margin:0; padding:0; }
+  .menu a, .menu button { display:flex; justify-content:space-between; width:100%; padding:12px 15px; border:0; border-left:3px solid transparent; background:none; color:#b8c7ce; text-align:left; text-decoration:none; cursor:pointer; }
+  .menu > li > a:hover, .menu > li > button:hover, .menu > .aktif > a { background:#1e282c; border-left-color:#FEB431; color:#fff; }
+  .menu :focus-visible { outline:2px solid #FEB431; outline-offset:-2px; }
+  .menu ul { display:none; padding:5px 0; background:#2c3b41; }
+  .menu ul a { padding:5px 15px 5px 25px; }
+  .menu ul a:hover { color:#fff; }
+  .menu .buka > ul { display:block; }
+  .menu.mencari li:not(.cocok) { display:none; }
+  .menu.mencari ul { display:block; }
+</style>
+</head>
+<body>
+<div class="panel"><strong>Mockup.</strong> Isi grup adalah contoh. Ketiga kotak bisa diketik, dan grup bisa dibuka atau ditutup saat kotaknya kosong.</div>
+<main id="main"></main>
+<script>
+'use strict';
+const MENU = [
+  ['Dashboard'],
+  ['Master Data', ['Employees', 'Divisions', 'Master Biaya']],
+  ['Transaction', ['Penawaran Konsultasi', 'Penawaran Non Konsultasi', 'SPK Penawaran']],
+  ['Approval', ['Approval Penawaran', 'Approval SPK Sales', 'Approval SPK Direktur']],
+  ['Project', ['Kasbon Project', 'Expense Report Project']],
+  ['Laporan Kunjungan'],
+  ['Activity Log'],
+  ['Settings', ['Users', 'Permissions', 'Menus']],
+];
+const CONTOH = [['Normal', ''], ['Ada hasil', 'spk'], ['Tidak ada hasil', 'gudang']];
+
+const isi = MENU.map(([nama, anak], i) => anak
+  ? `<li><button type="button" aria-expanded="false">${nama}<span aria-hidden="true">&lsaquo;</span></button><ul>${anak.map(a => `<li><a href="#">${a}</a></li>`).join('')}</ul></li>`
+  : `<li${i ? '' : ' class="aktif"'}><a href="#">${nama}</a></li>`).join('');
+
+document.getElementById('main').innerHTML = CONTOH.map(([judul, kata]) => `
+  <section><h2>${judul}</h2>
+    <div class="sidebar"><div class="logo">CONSULTANT</div>
+      <div class="cari"><input type="search" placeholder="Cari menu..." aria-label="Cari menu" autocomplete="off" value="${kata}"></div>
+      <p class="kosong" role="status"></p>
+      <ul class="menu">${isi}</ul>
+    </div></section>`).join('');
+
+function saring(sidebar) {
+  const kata = sidebar.querySelector('input').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const menu = sidebar.querySelector('.menu');
+  menu.querySelectorAll('.cocok').forEach(li => li.classList.remove('cocok'));
+  menu.classList.toggle('mencari', kata.length > 0);
+  menu.querySelectorAll('a').forEach(a => {
+    const grup = a.closest('ul').closest('li');
+    const teks = ((grup ? grup.firstChild.textContent + ' ' : '') + a.textContent).toLowerCase();
+    if (kata.length && kata.every(k => teks.includes(k))) {
+      a.parentNode.classList.add('cocok');
+      if (grup) grup.classList.add('cocok');
+    }
+  });
+  sidebar.querySelector('.kosong').textContent = kata.length && !menu.querySelector('.cocok') ? 'Menu tidak ditemukan' : '';
+  menu.querySelectorAll('button').forEach(b => b.setAttribute('aria-expanded', kata.length > 0 || b.parentNode.classList.contains('buka')));
+}
+
+document.querySelectorAll('.sidebar').forEach(sidebar => {
+  sidebar.querySelector('input').addEventListener('input', () => saring(sidebar));
+  sidebar.querySelector('.menu').addEventListener('click', e => {
+    if (e.target.closest('a')) e.preventDefault();
+    const tombol = e.target.closest('button');
+    if (!tombol || sidebar.querySelector('.mencari')) return;
+    const buka = tombol.parentNode.classList.toggle('buka');
+    sidebar.querySelectorAll('.menu > li').forEach(li => { if (li !== tombol.parentNode) li.classList.remove('buka'); });
+    sidebar.querySelectorAll('button').forEach(b => b.setAttribute('aria-expanded', b === tombol && buka));
+  });
+  saring(sidebar);
+});
+</script>
+</body>
+</html>
