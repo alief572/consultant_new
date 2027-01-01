@@ -283,6 +283,8 @@ class Master_customer extends Admin_Controller
 
 			$id_pic 		= (!empty($restHeader[0]['id_pic'])) ? $restHeader[0]['id_pic'] : 'X';
 			$restPIC		= $this->db->get_where('customer_pic', array('id_pic' => $id_pic))->result_array();
+			// Tanpa daftar ini, kota yang tersimpan tidak terpilih di form dan hilang saat customer disimpan ulang.
+			$restDistrict	= empty($restHeader[0]['provinsi']) ? array() : $this->db->order_by('nama')->get_where('kabupaten', array('id_prov' => $restHeader[0]['provinsi']))->result_array();
 			$restAddress	= $this->db->get_where('customer_address_invoice', array('id_customer' => $id, 'deleted_date' => NULL))->result_array();
 
 			$data = [
@@ -291,6 +293,7 @@ class Master_customer extends Admin_Controller
 				'restPIC' =>  $restPIC,
 				'restAddress' =>  $restAddress,
 				'rows_province' =>  $det_Province,
+				'rows_district' =>  $restDistrict,
 				'rows_marketing' =>  $restMkt,
 				'CountryName' =>  $restContry,
 				'rows_bidang' =>  $det_Bidang,

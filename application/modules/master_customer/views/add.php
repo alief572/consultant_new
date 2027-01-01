@@ -127,7 +127,13 @@ $email_pic = (!empty($restPIC[0]['email_pic'])) ? $restPIC[0]['email_pic'] : '';
                                 <div class="input-group">
                                     <span class="input-group-addon"><i class="fa fa-home"></i></span>
                                     <select name='kota' id='kota' class='form-control input-md select2'>
-                                        <option value='0'>List Empty</option>
+                                        <option value='0'><?= $rows_district ? 'Select An District' : 'List Empty' ?></option>
+                                        <?php
+                                        foreach ($rows_district as $valx) {
+                                            $selx = ($valx['id_kab'] == $kota) ? 'selected' : '';
+                                            echo "<option value='" . $valx['id_kab'] . "' " . $selx . ">" . htmlspecialchars($valx['nama']) . "</option>";
+                                        }
+                                        ?>
                                     </select>
                                 </div>
                             </div>
