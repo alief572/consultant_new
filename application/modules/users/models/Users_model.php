@@ -65,6 +65,35 @@ class Users_model extends BF_Model
         parent::__construct();
     }
 
+    /** Batas dihitung per tanggal: hari terakhir masih berlaku sampai tengah malam. */
+    public function password_kedaluwarsa($user)
+    {
+        return empty($user->password_changed_at)
+            || date('Y-m-d') > date('Y-m-d', strtotime('+3 months', strtotime($user->password_changed_at)));
+    }
+
+    /** Password tidak pernah masuk log, hanya keterangan diganti. */
+    public function simpan_password($id_user, $password)
+    {
+        $this->db->trans_begin();
+        $lama = $this->db->get_where('users', ['id_user' => $id_user])->row_array();
+        $this->db->update('users', [
+            'password'            => password_hash($password, PASSWORD_DEFAULT),
+            'password_changed_at' => date('Y-m-d H:i:s')
+        ], ['id_user' => $id_user]);
+        $tercatat = $lama && write_log('Users', 'Ubah', 'Kata sandi diganti', ['detail_changes' => [
+            'Kata sandi' => ['old' => '', 'new' => 'diganti']
+        ]], 'users', $id_user, $lama['username']);
+
+        if (!$tercatat || $this->db->trans_status() === false) {
+            $this->db->trans_rollback();
+
+            return false;
+        }
+
+        return $this->db->trans_commit();
+    }
+
     /** Kunci 2FA tidak pernah masuk log, hanya keterangan diaktifkan atau direset. */
     public function simpan_2fa($id_user, $secret, $keterangan, $sesudah)
     {

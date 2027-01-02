@@ -33,6 +33,10 @@ class Admin_Controller extends Base_Controller
             $this->template->set_message($message, 'warning');
         }
 
+        if ($this->users_model->password_kedaluwarsa($this->auth->userdata())) {
+            redirect('users/ganti_password');
+        }
+
         $idt         = $this->identitas_model->find(1);
 
         $this->user_data = $this->auth->userdata();
