@@ -338,12 +338,12 @@ class Setting extends Admin_Controller
 
         $this->form_validation->set_rules('username', 'lang:users_username', 'required' . $extra_rule);
         if ($type == "insert") {
-            $this->form_validation->set_rules('password', 'lang:users_password', 'required');
+            $this->form_validation->set_rules('password', 'lang:users_password', 'required|password_kuat');
             $this->form_validation->set_rules('re-password', 'lang:users_repassword', 'required|matches[password]');
         } else {
-            if (!empty($_POST['password'])) {
+            if ((string) $this->input->post('password') !== '') {
                 $extra_rule = "|unique[users.username]";
-                $this->form_validation->set_rules('password', 'lang:users_password', 'required');
+                $this->form_validation->set_rules('password', 'lang:users_password', 'required|password_kuat');
                 $this->form_validation->set_rules('re-password', 'lang:users_repassword', 'required|matches[password]');
             }
         }
@@ -401,6 +401,7 @@ class Setting extends Admin_Controller
             $data_insert = array(
                 'username' => $username,
                 'password' => $password,
+                'password_changed_at' => date('Y-m-d H:i:s'),
                 'email'    => $email,
                 'nm_lengkap' => $nm_lengkap,
                 'alamat'   => $alamat,
@@ -448,8 +449,15 @@ class Setting extends Admin_Controller
                 'department_id'    => $department_id,
                 'employee_id' => $employee_id
             );
-            if (isset($_POST['password'])) {
+            // Form edit selalu mengirim field password; yang kosong berarti tidak diganti.
+            if ((string) $this->input->post('password') !== '') {
+                $akun = $this->users_model->find($id);
+                if ($akun && password_verify($this->input->post('password'), $akun->password)) {
+                    $this->template->set_message('Password baru harus berbeda dari password yang sedang dipakai.', 'error');
+                    return FALSE;
+                }
                 $data_insert['password'] = $password;
+                $data_insert['password_changed_at'] = date('Y-m-d H:i:s');
             }
 
             $result = $this->users_model->update($id, $data_insert);

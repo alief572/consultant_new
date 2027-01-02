@@ -64,4 +64,19 @@ class Users_model extends BF_Model
     {
         parent::__construct();
     }
+
+    /** Batas dihitung per tanggal: hari terakhir masih berlaku sampai tengah malam. */
+    public function password_kedaluwarsa($user)
+    {
+        return empty($user->password_changed_at)
+            || date('Y-m-d') > date('Y-m-d', strtotime('+3 months', strtotime($user->password_changed_at)));
+    }
+
+    public function simpan_password($id_user, $password)
+    {
+        return $this->db->update('users', [
+            'password'            => password_hash($password, PASSWORD_DEFAULT),
+            'password_changed_at' => date('Y-m-d H:i:s')
+        ], ['id_user' => $id_user]);
+    }
 }

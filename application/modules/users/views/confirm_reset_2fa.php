@@ -186,7 +186,7 @@
 					<div class="row">
 						<label for="password" class="col-md-2 control-label"><?= lang('users_password') ?> <span class="tx-danger">*</span></label>
 						<div class="col-md-6 mg-t-10 mg-sm-t-0">
-							<input type="password" class="form-control" required data-parsley-length="[6, 32]" id="password" placeholder="<?= lang('users_password') ?>" name="password" maxlength="32" />
+							<input type="password" class="form-control" required data-parsley-length="[6, 72]" id="password" placeholder="<?= lang('users_password') ?>" name="password" maxlength="72" />
 						</div>
 					</div>
 					<?php if ($this->session->flashdata('error')): ?>
