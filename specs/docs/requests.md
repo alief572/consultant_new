@@ -49,3 +49,12 @@ a workbook use case once confirmed as a genuine functional need (see `context/do
 - **Konsep:** `docs/fr-nfr-sidebar-search.md` (draf 1)
 - **Mockup:** `ui-mockup/sidebar-search.html`
 - **Status:** konsep dan mockup disetujui 29-12-2026; sudah dibangun, menunggu pengecekan user
+
+## REQ-07: Wajib ganti password dan masa berlaku 3 bulan
+
+- **Sumber:** permintaan user di sesi kerja, 02-01-2027
+- **Permintaan:** "gua mau adakan fitur untuk maksa user merubah password nya sekarang, dan ini untuk aturan password nya: 1. harus 8 karakter 2. ada huruf besar dan kecil 3. ada angka 4. ada simbol. dan password baru nya itu berlaku selama 3 bulan, jika sudah lewat dari 3 bulan, maka user akan dipaksa untuk ganti password lagi, dan begitu seterusnya"
+- **Jawaban user:** minimal 8 karakter; password dari admin langsung berlaku; password baru harus beda dari yang sedang dipakai
+- **Konsep:** `docs/fr-nfr-password-expiry.md` (draf 3)
+- **Mockup:** `ui-mockup/password-expiry.html`
+- **Status:** konsep dan mockup disetujui 02-01-2027; migrasi lokal dan kode selesai, menunggu pengecekan user

@@ -106,3 +106,14 @@ issues:
     summary: >-
       Filter menu di browser, konsep di docs/fr-nfr-sidebar-search.md. Selesai
       dikode, menunggu dicek user.
+  - id: 8
+    title: "Wajib ganti password dan masa berlaku 3 bulan"
+    type: feature
+    epic: account-security
+    slug: 8-password-expiry
+    status: in_review
+    source: docs/requests.md REQ-07
+    depends_on: []
+    summary: >-
+      Konsep di docs/fr-nfr-password-expiry.md disetujui. Migrasi lokal,
+      kode, dan test selesai, menunggu dicek user. Server belum dimigrasi.
